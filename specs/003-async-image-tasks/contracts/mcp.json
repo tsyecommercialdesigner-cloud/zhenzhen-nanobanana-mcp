@@ -3,7 +3,7 @@
     {
       "name": "list_models",
       "title": "List Models",
-      "description": "列出三个模型家族及已有2k/4k变体（共7个标识）、API格式、目录与限制；不联网、不返回密钥。",
+      "description": "列出模型家族、分辨率变体、API 格式、DALL·E 端点、目录与限制。不联网，不返回密钥。",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -323,7 +323,7 @@
                     }
                   ],
                   "default": null,
-                  "description": "显式像素尺寸，仅按长边选择模型：≤1024 原版，≤2048 2k，否则 4k；不改变比例或保证输出尺寸。"
+                  "description": "按长边选档，≤1024 用基础版，≤2048 用 2k，其余用 4k。仅 gemini-nano-banana-3 在长边超过 4096 时用 8k。Flash-lite 不分档。省略时保留指定型号，不保证精确像素。"
                 },
                 "reference_images": {
                   "description": "本机可读取图片的绝对路径或公开 HTTP/HTTPS 图片 URL，不限制文件目录，无需搬到 input。有参考图即编辑。",
@@ -445,7 +445,7 @@
                     }
                   ],
                   "default": null,
-                  "description": "显式像素尺寸，仅按长边选择模型：≤1024 原版，≤2048 2k，否则 4k；不改变比例或保证输出尺寸。"
+                  "description": "按长边选档，≤1024 用基础版，≤2048 用 2k，其余用 4k。仅 gemini-nano-banana-3 在长边超过 4096 时用 8k。Flash-lite 不分档。省略时保留指定型号，不保证精确像素。"
                 },
                 "reference_images": {
                   "description": "本机可读取图片的绝对路径或公开 HTTP/HTTPS 图片 URL，不限制文件目录，无需搬到 input。有参考图即编辑。",
@@ -481,7 +481,7 @@
                   "type": "string"
                 },
                 "model": {
-                  "default": "gemini-nano-banana-2.1",
+                  "default": "gemini-nano-banana-3",
                   "enum": [
                     "gemini-3.1-flash-lite-image",
                     "nano-banana-pro",
@@ -489,7 +489,11 @@
                     "gemini-nano-banana-2.1-2k",
                     "gemini-nano-banana-2.1-4k",
                     "nano-banana-pro-2k",
-                    "nano-banana-pro-4k"
+                    "nano-banana-pro-4k",
+                    "gemini-nano-banana-3",
+                    "gemini-nano-banana-3-2k",
+                    "gemini-nano-banana-3-4k",
+                    "gemini-nano-banana-3-8k"
                   ],
                   "type": "string"
                 },
@@ -617,7 +621,11 @@
                     "gemini-nano-banana-2.1-2k",
                     "gemini-nano-banana-2.1-4k",
                     "nano-banana-pro-2k",
-                    "nano-banana-pro-4k"
+                    "nano-banana-pro-4k",
+                    "gemini-nano-banana-3",
+                    "gemini-nano-banana-3-2k",
+                    "gemini-nano-banana-3-4k",
+                    "gemini-nano-banana-3-8k"
                   ],
                   "title": "Actual Model",
                   "type": "string"
@@ -829,7 +837,7 @@
                     }
                   ],
                   "default": null,
-                  "description": "显式像素尺寸，仅按长边选择模型：≤1024 原版，≤2048 2k，否则 4k；不改变比例或保证输出尺寸。"
+                  "description": "按长边选档，≤1024 用基础版，≤2048 用 2k，其余用 4k。仅 gemini-nano-banana-3 在长边超过 4096 时用 8k。Flash-lite 不分档。省略时保留指定型号，不保证精确像素。"
                 },
                 "reference_images": {
                   "description": "本机可读取图片的绝对路径或公开 HTTP/HTTPS 图片 URL，不限制文件目录，无需搬到 input。有参考图即编辑。",
@@ -865,7 +873,7 @@
                   "type": "string"
                 },
                 "model": {
-                  "default": "gemini-nano-banana-2.1",
+                  "default": "gemini-nano-banana-3",
                   "enum": [
                     "gemini-3.1-flash-lite-image",
                     "nano-banana-pro",
@@ -873,7 +881,11 @@
                     "gemini-nano-banana-2.1-2k",
                     "gemini-nano-banana-2.1-4k",
                     "nano-banana-pro-2k",
-                    "nano-banana-pro-4k"
+                    "nano-banana-pro-4k",
+                    "gemini-nano-banana-3",
+                    "gemini-nano-banana-3-2k",
+                    "gemini-nano-banana-3-4k",
+                    "gemini-nano-banana-3-8k"
                   ],
                   "type": "string"
                 },
@@ -1007,7 +1019,11 @@
                     "gemini-nano-banana-2.1-2k",
                     "gemini-nano-banana-2.1-4k",
                     "nano-banana-pro-2k",
-                    "nano-banana-pro-4k"
+                    "nano-banana-pro-4k",
+                    "gemini-nano-banana-3",
+                    "gemini-nano-banana-3-2k",
+                    "gemini-nano-banana-3-4k",
+                    "gemini-nano-banana-3-8k"
                   ],
                   "title": "Actual Model",
                   "type": "string"
@@ -1282,7 +1298,11 @@
                     "gemini-nano-banana-2.1-2k",
                     "gemini-nano-banana-2.1-4k",
                     "nano-banana-pro-2k",
-                    "nano-banana-pro-4k"
+                    "nano-banana-pro-4k",
+                    "gemini-nano-banana-3",
+                    "gemini-nano-banana-3-2k",
+                    "gemini-nano-banana-3-4k",
+                    "gemini-nano-banana-3-8k"
                   ],
                   "title": "Actual Model",
                   "type": "string"
@@ -1555,7 +1575,11 @@
                     "gemini-nano-banana-2.1-2k",
                     "gemini-nano-banana-2.1-4k",
                     "nano-banana-pro-2k",
-                    "nano-banana-pro-4k"
+                    "nano-banana-pro-4k",
+                    "gemini-nano-banana-3",
+                    "gemini-nano-banana-3-2k",
+                    "gemini-nano-banana-3-4k",
+                    "gemini-nano-banana-3-8k"
                   ],
                   "title": "Actual Model",
                   "type": "string"
@@ -1837,7 +1861,11 @@
                     "gemini-nano-banana-2.1-2k",
                     "gemini-nano-banana-2.1-4k",
                     "nano-banana-pro-2k",
-                    "nano-banana-pro-4k"
+                    "nano-banana-pro-4k",
+                    "gemini-nano-banana-3",
+                    "gemini-nano-banana-3-2k",
+                    "gemini-nano-banana-3-4k",
+                    "gemini-nano-banana-3-8k"
                   ],
                   "title": "Actual Model",
                   "type": "string"
@@ -2101,7 +2129,11 @@
                     "gemini-nano-banana-2.1-2k",
                     "gemini-nano-banana-2.1-4k",
                     "nano-banana-pro-2k",
-                    "nano-banana-pro-4k"
+                    "nano-banana-pro-4k",
+                    "gemini-nano-banana-3",
+                    "gemini-nano-banana-3-2k",
+                    "gemini-nano-banana-3-4k",
+                    "gemini-nano-banana-3-8k"
                   ],
                   "title": "Actual Model",
                   "type": "string"
@@ -2277,7 +2309,11 @@
               "gemini-nano-banana-2.1-2k",
               "gemini-nano-banana-2.1-4k",
               "nano-banana-pro-2k",
-              "nano-banana-pro-4k"
+              "nano-banana-pro-4k",
+              "gemini-nano-banana-3",
+              "gemini-nano-banana-3-2k",
+              "gemini-nano-banana-3-4k",
+              "gemini-nano-banana-3-8k"
             ],
             "title": "Model",
             "type": "string"
@@ -2328,7 +2364,11 @@
                         "gemini-nano-banana-2.1-2k",
                         "gemini-nano-banana-2.1-4k",
                         "nano-banana-pro-2k",
-                        "nano-banana-pro-4k"
+                        "nano-banana-pro-4k",
+                        "gemini-nano-banana-3",
+                        "gemini-nano-banana-3-2k",
+                        "gemini-nano-banana-3-4k",
+                        "gemini-nano-banana-3-8k"
                       ],
                       "type": "string"
                     },
@@ -2809,7 +2849,7 @@
                 "default": null
               },
               "model": {
-                "default": "gemini-nano-banana-2.1",
+                "default": "gemini-nano-banana-3",
                 "enum": [
                   "gemini-3.1-flash-lite-image",
                   "nano-banana-pro",
@@ -2817,7 +2857,11 @@
                   "gemini-nano-banana-2.1-2k",
                   "gemini-nano-banana-2.1-4k",
                   "nano-banana-pro-2k",
-                  "nano-banana-pro-4k"
+                  "nano-banana-pro-4k",
+                  "gemini-nano-banana-3",
+                  "gemini-nano-banana-3-2k",
+                  "gemini-nano-banana-3-4k",
+                  "gemini-nano-banana-3-8k"
                 ],
                 "type": "string"
               },
@@ -3282,7 +3326,7 @@
                         "type": "array"
                       },
                       "prompt_target": {
-                        "default": "gemini-nano-banana-2.1",
+                        "default": "gemini-nano-banana-3",
                         "description": "兼容字段；服务器按brief.model与resolution强制归一为本服务实际执行模型，无需填写外部模型。",
                         "maxLength": 100,
                         "minLength": 1,
@@ -4947,7 +4991,7 @@
                 "default": null
               },
               "model": {
-                "default": "gemini-nano-banana-2.1",
+                "default": "gemini-nano-banana-3",
                 "enum": [
                   "gemini-3.1-flash-lite-image",
                   "nano-banana-pro",
@@ -4955,7 +4999,11 @@
                   "gemini-nano-banana-2.1-2k",
                   "gemini-nano-banana-2.1-4k",
                   "nano-banana-pro-2k",
-                  "nano-banana-pro-4k"
+                  "nano-banana-pro-4k",
+                  "gemini-nano-banana-3",
+                  "gemini-nano-banana-3-2k",
+                  "gemini-nano-banana-3-4k",
+                  "gemini-nano-banana-3-8k"
                 ],
                 "type": "string"
               },
@@ -5420,7 +5468,7 @@
                         "type": "array"
                       },
                       "prompt_target": {
-                        "default": "gemini-nano-banana-2.1",
+                        "default": "gemini-nano-banana-3",
                         "description": "兼容字段；服务器按brief.model与resolution强制归一为本服务实际执行模型，无需填写外部模型。",
                         "maxLength": 100,
                         "minLength": 1,
@@ -7226,7 +7274,7 @@
                 "default": null
               },
               "model": {
-                "default": "gemini-nano-banana-2.1",
+                "default": "gemini-nano-banana-3",
                 "enum": [
                   "gemini-3.1-flash-lite-image",
                   "nano-banana-pro",
@@ -7234,7 +7282,11 @@
                   "gemini-nano-banana-2.1-2k",
                   "gemini-nano-banana-2.1-4k",
                   "nano-banana-pro-2k",
-                  "nano-banana-pro-4k"
+                  "nano-banana-pro-4k",
+                  "gemini-nano-banana-3",
+                  "gemini-nano-banana-3-2k",
+                  "gemini-nano-banana-3-4k",
+                  "gemini-nano-banana-3-8k"
                 ],
                 "type": "string"
               },
@@ -7699,7 +7751,7 @@
                         "type": "array"
                       },
                       "prompt_target": {
-                        "default": "gemini-nano-banana-2.1",
+                        "default": "gemini-nano-banana-3",
                         "description": "兼容字段；服务器按brief.model与resolution强制归一为本服务实际执行模型，无需填写外部模型。",
                         "maxLength": 100,
                         "minLength": 1,
@@ -9319,7 +9371,11 @@
                     "gemini-nano-banana-2.1-2k",
                     "gemini-nano-banana-2.1-4k",
                     "nano-banana-pro-2k",
-                    "nano-banana-pro-4k"
+                    "nano-banana-pro-4k",
+                    "gemini-nano-banana-3",
+                    "gemini-nano-banana-3-2k",
+                    "gemini-nano-banana-3-4k",
+                    "gemini-nano-banana-3-8k"
                   ],
                   "title": "Actual Model",
                   "type": "string"
@@ -9806,7 +9862,7 @@
                     "default": null
                   },
                   "model": {
-                    "default": "gemini-nano-banana-2.1",
+                    "default": "gemini-nano-banana-3",
                     "enum": [
                       "gemini-3.1-flash-lite-image",
                       "nano-banana-pro",
@@ -9814,7 +9870,11 @@
                       "gemini-nano-banana-2.1-2k",
                       "gemini-nano-banana-2.1-4k",
                       "nano-banana-pro-2k",
-                      "nano-banana-pro-4k"
+                      "nano-banana-pro-4k",
+                      "gemini-nano-banana-3",
+                      "gemini-nano-banana-3-2k",
+                      "gemini-nano-banana-3-4k",
+                      "gemini-nano-banana-3-8k"
                     ],
                     "title": "Model",
                     "type": "string"
@@ -10346,7 +10406,7 @@
                             "type": "array"
                           },
                           "prompt_target": {
-                            "default": "gemini-nano-banana-2.1",
+                            "default": "gemini-nano-banana-3",
                             "description": "兼容字段；服务器按brief.model与resolution强制归一为本服务实际执行模型，无需填写外部模型。",
                             "maxLength": 100,
                             "minLength": 1,
@@ -12105,7 +12165,11 @@
                     "gemini-nano-banana-2.1-2k",
                     "gemini-nano-banana-2.1-4k",
                     "nano-banana-pro-2k",
-                    "nano-banana-pro-4k"
+                    "nano-banana-pro-4k",
+                    "gemini-nano-banana-3",
+                    "gemini-nano-banana-3-2k",
+                    "gemini-nano-banana-3-4k",
+                    "gemini-nano-banana-3-8k"
                   ],
                   "title": "Actual Model",
                   "type": "string"
@@ -12778,7 +12842,7 @@
                 "default": null
               },
               "model": {
-                "default": "gemini-nano-banana-2.1",
+                "default": "gemini-nano-banana-3",
                 "enum": [
                   "gemini-3.1-flash-lite-image",
                   "nano-banana-pro",
@@ -12786,7 +12850,11 @@
                   "gemini-nano-banana-2.1-2k",
                   "gemini-nano-banana-2.1-4k",
                   "nano-banana-pro-2k",
-                  "nano-banana-pro-4k"
+                  "nano-banana-pro-4k",
+                  "gemini-nano-banana-3",
+                  "gemini-nano-banana-3-2k",
+                  "gemini-nano-banana-3-4k",
+                  "gemini-nano-banana-3-8k"
                 ],
                 "type": "string"
               },
@@ -13251,7 +13319,7 @@
                         "type": "array"
                       },
                       "prompt_target": {
-                        "default": "gemini-nano-banana-2.1",
+                        "default": "gemini-nano-banana-3",
                         "description": "兼容字段；服务器按brief.model与resolution强制归一为本服务实际执行模型，无需填写外部模型。",
                         "maxLength": 100,
                         "minLength": 1,
@@ -14937,7 +15005,7 @@
                 "type": "array"
               },
               "prompt_target": {
-                "default": "gemini-nano-banana-2.1",
+                "default": "gemini-nano-banana-3",
                 "description": "兼容字段；服务器按brief.model与resolution强制归一为本服务实际执行模型，无需填写外部模型。",
                 "maxLength": 100,
                 "minLength": 1,
@@ -15258,7 +15326,7 @@
                 "default": null
               },
               "model": {
-                "default": "gemini-nano-banana-2.1",
+                "default": "gemini-nano-banana-3",
                 "enum": [
                   "gemini-3.1-flash-lite-image",
                   "nano-banana-pro",
@@ -15266,7 +15334,11 @@
                   "gemini-nano-banana-2.1-2k",
                   "gemini-nano-banana-2.1-4k",
                   "nano-banana-pro-2k",
-                  "nano-banana-pro-4k"
+                  "nano-banana-pro-4k",
+                  "gemini-nano-banana-3",
+                  "gemini-nano-banana-3-2k",
+                  "gemini-nano-banana-3-4k",
+                  "gemini-nano-banana-3-8k"
                 ],
                 "type": "string"
               },
@@ -15731,7 +15803,7 @@
                         "type": "array"
                       },
                       "prompt_target": {
-                        "default": "gemini-nano-banana-2.1",
+                        "default": "gemini-nano-banana-3",
                         "description": "兼容字段；服务器按brief.model与resolution强制归一为本服务实际执行模型，无需填写外部模型。",
                         "maxLength": 100,
                         "minLength": 1,
@@ -17226,7 +17298,7 @@
     {
       "name": "export_reference_replica",
       "title": "Export Reference Replica",
-      "description": "免费导出1–20项完整可执行Markdown和附图顺序，用于研讨并适配本服务三个模型；不提交、不批准。\n\n严格保留Visual Schema/Scene Configuration/Layout Configuration/Textual Contents，\n可选Logical Structure，实际提交共用相同编译器。input_images必须按角色顺序附上。\nprompt_target/execution_model均按本服务实际模型及分辨率选档；api_format/endpoint展示真实接口。\n实际出图后用inspect_design_images查看结果、review_reference_replica记录证据，再由用户决定停止或修订。",
+      "description": "免费导出1–20项完整可执行Markdown和附图顺序，用于研讨并适配本服务支持的模型；不提交、不批准。\n\n严格保留Visual Schema/Scene Configuration/Layout Configuration/Textual Contents，\n可选Logical Structure，实际提交共用相同编译器。input_images必须按角色顺序附上。\nprompt_target/execution_model均按本服务实际模型及分辨率选档；api_format/endpoint展示真实接口。\n实际出图后用inspect_design_images查看结果、review_reference_replica记录证据，再由用户决定停止或修订。",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -17287,7 +17359,11 @@
               "gemini-nano-banana-2.1-2k",
               "gemini-nano-banana-2.1-4k",
               "nano-banana-pro-2k",
-              "nano-banana-pro-4k"
+              "nano-banana-pro-4k",
+              "gemini-nano-banana-3",
+              "gemini-nano-banana-3-2k",
+              "gemini-nano-banana-3-4k",
+              "gemini-nano-banana-3-8k"
             ],
             "type": "string"
           },
@@ -17912,7 +17988,7 @@
     {
       "name": "build_product_suite_prompts",
       "title": "Build Product Suite Prompts",
-      "description": "免费构造同一商品主图+详情+SKU整套绘图提示词，Pydantic校验后保存新版本；不收费出图。\n\n先读nanobanana://templates/product-suite和styles/main/detail/sku，或product_suite_brief。\nAgent先观察实图、分析需求/对标、策划文案和构图。suite.style是全套唯一风格来源：\n颜色角色、画面/光线、文案语气/术语、字体家族/字重、排版层级比例；brief.style不参与整套编译。\nframes选择模板并填写本图内容，不接受逐图style覆盖。1–8张主图、8–15屏详情、每个SKU一图。\n主图一图一信息；详情opening→solution→产品/证据→closing；SKU需真实独立实图/相同属性字段。\n画幅按suite.canvases分类型设置；未设分辨率继承brief.resolution；仅使用list_models中三类模型。\n返回design/统一style_digest/逐图task.prompt及执行参数，缺需求返回needs_input和questions，无提示词。\n修改传当前expected_revision和完整brief，旧确认失效；不要用普通edits修改整套。\n展示并研讨→confirm_ecommerce_design锁定版本→明确收费授权后submit_ecommerce_design。\n实际提交从保存的类型化方案重新校验编译，与返回提示词相同；不回填或替换task.prompt。",
+      "description": "免费构造同一商品主图+详情+SKU整套绘图提示词，Pydantic校验后保存新版本；不收费出图。\n\n先读nanobanana://templates/product-suite和styles/main/detail/sku，或product_suite_brief。\nAgent先观察实图、分析需求/对标、策划文案和构图。suite.style是全套唯一风格来源：\n颜色角色、画面/光线、文案语气/术语、字体家族/字重、排版层级比例；brief.style不参与整套编译。\nframes选择模板并填写本图内容，不接受逐图style覆盖。1–8张主图、8–15屏详情、每个SKU一图。\n主图一图一信息；详情opening→solution→产品/证据→closing；SKU需真实独立实图/相同属性字段。\n画幅按suite.canvases分类型设置；未设分辨率继承brief.resolution；仅使用list_models列出的模型。\n返回design/统一style_digest/逐图task.prompt及执行参数，缺需求返回needs_input和questions，无提示词。\n修改传当前expected_revision和完整brief，旧确认失效；不要用普通edits修改整套。\n展示并研讨→confirm_ecommerce_design锁定版本→明确收费授权后submit_ecommerce_design。\n实际提交从保存的类型化方案重新校验编译，与返回提示词相同；不回填或替换task.prompt。",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -18167,7 +18243,7 @@
                 "default": null
               },
               "model": {
-                "default": "gemini-nano-banana-2.1",
+                "default": "gemini-nano-banana-3",
                 "enum": [
                   "gemini-3.1-flash-lite-image",
                   "nano-banana-pro",
@@ -18175,7 +18251,11 @@
                   "gemini-nano-banana-2.1-2k",
                   "gemini-nano-banana-2.1-4k",
                   "nano-banana-pro-2k",
-                  "nano-banana-pro-4k"
+                  "nano-banana-pro-4k",
+                  "gemini-nano-banana-3",
+                  "gemini-nano-banana-3-2k",
+                  "gemini-nano-banana-3-4k",
+                  "gemini-nano-banana-3-8k"
                 ],
                 "type": "string"
               },
@@ -19069,7 +19149,7 @@
                     "default": null
                   },
                   "model": {
-                    "default": "gemini-nano-banana-2.1",
+                    "default": "gemini-nano-banana-3",
                     "enum": [
                       "gemini-3.1-flash-lite-image",
                       "nano-banana-pro",
@@ -19077,7 +19157,11 @@
                       "gemini-nano-banana-2.1-2k",
                       "gemini-nano-banana-2.1-4k",
                       "nano-banana-pro-2k",
-                      "nano-banana-pro-4k"
+                      "nano-banana-pro-4k",
+                      "gemini-nano-banana-3",
+                      "gemini-nano-banana-3-2k",
+                      "gemini-nano-banana-3-4k",
+                      "gemini-nano-banana-3-8k"
                     ],
                     "type": "string"
                   },
@@ -19542,7 +19626,7 @@
                             "type": "array"
                           },
                           "prompt_target": {
-                            "default": "gemini-nano-banana-2.1",
+                            "default": "gemini-nano-banana-3",
                             "description": "兼容字段；服务器按brief.model与resolution强制归一为本服务实际执行模型，无需填写外部模型。",
                             "maxLength": 100,
                             "minLength": 1,
@@ -21116,7 +21200,7 @@
                         }
                       ],
                       "default": null,
-                      "description": "显式像素尺寸，仅按长边选择模型：≤1024 原版，≤2048 2k，否则 4k；不改变比例或保证输出尺寸。"
+                      "description": "按长边选档，≤1024 用基础版，≤2048 用 2k，其余用 4k。仅 gemini-nano-banana-3 在长边超过 4096 时用 8k。Flash-lite 不分档。省略时保留指定型号，不保证精确像素。"
                     },
                     "reference_images": {
                       "description": "本机可读取图片的绝对路径或公开 HTTP/HTTPS 图片 URL，不限制文件目录，无需搬到 input。有参考图即编辑。",
@@ -21152,7 +21236,7 @@
                       "type": "string"
                     },
                     "model": {
-                      "default": "gemini-nano-banana-2.1",
+                      "default": "gemini-nano-banana-3",
                       "enum": [
                         "gemini-3.1-flash-lite-image",
                         "nano-banana-pro",
@@ -21160,7 +21244,11 @@
                         "gemini-nano-banana-2.1-2k",
                         "gemini-nano-banana-2.1-4k",
                         "nano-banana-pro-2k",
-                        "nano-banana-pro-4k"
+                        "nano-banana-pro-4k",
+                        "gemini-nano-banana-3",
+                        "gemini-nano-banana-3-2k",
+                        "gemini-nano-banana-3-4k",
+                        "gemini-nano-banana-3-8k"
                       ],
                       "type": "string"
                     },
@@ -21229,7 +21317,7 @@
     {
       "name": "export_product_suite_prompts",
       "title": "Export Product Suite Prompts",
-      "description": "只读重新导出整套的已校验提示词、统一风格摘要和实际执行配置；不改版本、不确认、不出图。\n\n默认当前版，可查看历史版；历史版不能用于当前提交。与实际执行共用DrawingPrompt/ImageTask校验和编译器。\nprompts.task给出商品冻结图及SHA256、三模型实际选档、接口与分类型画幅；不得绕过确认/收费流程直接回填通用出图入口。",
+      "description": "只读重新导出整套的已校验提示词、统一风格摘要和实际执行配置；不改版本、不确认、不出图。\n\n默认当前版，可查看历史版；历史版不能用于当前提交。与实际执行共用DrawingPrompt/ImageTask校验和编译器。\nprompts.task给出商品冻结图及SHA256、模型实际选档、接口与分类型画幅；不得绕过确认/收费流程直接回填通用出图入口。",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -21535,7 +21623,7 @@
                     "default": null
                   },
                   "model": {
-                    "default": "gemini-nano-banana-2.1",
+                    "default": "gemini-nano-banana-3",
                     "enum": [
                       "gemini-3.1-flash-lite-image",
                       "nano-banana-pro",
@@ -21543,7 +21631,11 @@
                       "gemini-nano-banana-2.1-2k",
                       "gemini-nano-banana-2.1-4k",
                       "nano-banana-pro-2k",
-                      "nano-banana-pro-4k"
+                      "nano-banana-pro-4k",
+                      "gemini-nano-banana-3",
+                      "gemini-nano-banana-3-2k",
+                      "gemini-nano-banana-3-4k",
+                      "gemini-nano-banana-3-8k"
                     ],
                     "type": "string"
                   },
@@ -22008,7 +22100,7 @@
                             "type": "array"
                           },
                           "prompt_target": {
-                            "default": "gemini-nano-banana-2.1",
+                            "default": "gemini-nano-banana-3",
                             "description": "兼容字段；服务器按brief.model与resolution强制归一为本服务实际执行模型，无需填写外部模型。",
                             "maxLength": 100,
                             "minLength": 1,
@@ -23582,7 +23674,7 @@
                         }
                       ],
                       "default": null,
-                      "description": "显式像素尺寸，仅按长边选择模型：≤1024 原版，≤2048 2k，否则 4k；不改变比例或保证输出尺寸。"
+                      "description": "按长边选档，≤1024 用基础版，≤2048 用 2k，其余用 4k。仅 gemini-nano-banana-3 在长边超过 4096 时用 8k。Flash-lite 不分档。省略时保留指定型号，不保证精确像素。"
                     },
                     "reference_images": {
                       "description": "本机可读取图片的绝对路径或公开 HTTP/HTTPS 图片 URL，不限制文件目录，无需搬到 input。有参考图即编辑。",
@@ -23618,7 +23710,7 @@
                       "type": "string"
                     },
                     "model": {
-                      "default": "gemini-nano-banana-2.1",
+                      "default": "gemini-nano-banana-3",
                       "enum": [
                         "gemini-3.1-flash-lite-image",
                         "nano-banana-pro",
@@ -23626,7 +23718,11 @@
                         "gemini-nano-banana-2.1-2k",
                         "gemini-nano-banana-2.1-4k",
                         "nano-banana-pro-2k",
-                        "nano-banana-pro-4k"
+                        "nano-banana-pro-4k",
+                        "gemini-nano-banana-3",
+                        "gemini-nano-banana-3-2k",
+                        "gemini-nano-banana-3-4k",
+                        "gemini-nano-banana-3-8k"
                       ],
                       "type": "string"
                     },
@@ -23695,7 +23791,7 @@
     {
       "name": "build_reference_replica_prompts",
       "title": "Build Reference Replica Prompts",
-      "description": "免费构造新版竞品复刻提示词：单图/同类系列或主图+详情+SKU整套，Pydantic校验后保存；不出图。\n\n先读取nanobanana://templates/reference-replica、reference-analysis或reference_replica_brief。\nAgent分别观察源图和商品，写analysis/跨类目adaptations；reference_replica.style统一颜色/画面/光线/\n文案/字体/层级比例，frames只写本图内容与composition，不接受scene/style等逐图覆盖。\nscope=series时brief.kind与各frame.kind一致；product_suite时brief.kind=main，主图/详情/SKU三类齐全。\nframe使用已有12模板的信息目的，但composition由Agent适配参考；SKU需自身实图/真实属性/合法事实ID。\n返回design、共享style_digest与每图task.prompt/实际三模型配置/input_images角色和SHA；缺信息无可执行提示。\n导出与实际执行共用ReplicaDrawingPrompt→ImageTask校验和编译器。下一步只读导出研讨→confirm_ecommerce_design\n→明确收费授权后submit_ecommerce_design。新版本须重新确认，不能用普通edits或替换task.prompt。\n原plan_reference_replica/export_reference_replica保留兼容历史replica，不原地转换旧任务。",
+      "description": "免费构造新版竞品复刻提示词：单图/同类系列或主图+详情+SKU整套，Pydantic校验后保存；不出图。\n\n先读取nanobanana://templates/reference-replica、reference-analysis或reference_replica_brief。\nAgent分别观察源图和商品，写analysis/跨类目adaptations；reference_replica.style统一颜色/画面/光线/\n文案/字体/层级比例，frames只写本图内容与composition，不接受scene/style等逐图覆盖。\nscope=series时brief.kind与各frame.kind一致；product_suite时brief.kind=main，主图/详情/SKU三类齐全。\nframe使用已有12模板的信息目的，但composition由Agent适配参考；SKU需自身实图/真实属性/合法事实ID。\n返回design、共享style_digest与每图task.prompt/实际模型配置/input_images角色和SHA；缺信息无可执行提示。\n导出与实际执行共用ReplicaDrawingPrompt→ImageTask校验和编译器。下一步只读导出研讨→confirm_ecommerce_design\n→明确收费授权后submit_ecommerce_design。新版本须重新确认，不能用普通edits或替换task.prompt。\n原plan_reference_replica/export_reference_replica保留兼容历史replica，不原地转换旧任务。",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -23954,7 +24050,7 @@
                 "default": null
               },
               "model": {
-                "default": "gemini-nano-banana-2.1",
+                "default": "gemini-nano-banana-3",
                 "enum": [
                   "gemini-3.1-flash-lite-image",
                   "nano-banana-pro",
@@ -23962,7 +24058,11 @@
                   "gemini-nano-banana-2.1-2k",
                   "gemini-nano-banana-2.1-4k",
                   "nano-banana-pro-2k",
-                  "nano-banana-pro-4k"
+                  "nano-banana-pro-4k",
+                  "gemini-nano-banana-3",
+                  "gemini-nano-banana-3-2k",
+                  "gemini-nano-banana-3-4k",
+                  "gemini-nano-banana-3-8k"
                 ],
                 "type": "string"
               },
@@ -25133,7 +25233,7 @@
                     "default": null
                   },
                   "model": {
-                    "default": "gemini-nano-banana-2.1",
+                    "default": "gemini-nano-banana-3",
                     "enum": [
                       "gemini-3.1-flash-lite-image",
                       "nano-banana-pro",
@@ -25141,7 +25241,11 @@
                       "gemini-nano-banana-2.1-2k",
                       "gemini-nano-banana-2.1-4k",
                       "nano-banana-pro-2k",
-                      "nano-banana-pro-4k"
+                      "nano-banana-pro-4k",
+                      "gemini-nano-banana-3",
+                      "gemini-nano-banana-3-2k",
+                      "gemini-nano-banana-3-4k",
+                      "gemini-nano-banana-3-8k"
                     ],
                     "type": "string"
                   },
@@ -25606,7 +25710,7 @@
                             "type": "array"
                           },
                           "prompt_target": {
-                            "default": "gemini-nano-banana-2.1",
+                            "default": "gemini-nano-banana-3",
                             "description": "兼容字段；服务器按brief.model与resolution强制归一为本服务实际执行模型，无需填写外部模型。",
                             "maxLength": 100,
                             "minLength": 1,
@@ -27180,7 +27284,7 @@
                         }
                       ],
                       "default": null,
-                      "description": "显式像素尺寸，仅按长边选择模型：≤1024 原版，≤2048 2k，否则 4k；不改变比例或保证输出尺寸。"
+                      "description": "按长边选档，≤1024 用基础版，≤2048 用 2k，其余用 4k。仅 gemini-nano-banana-3 在长边超过 4096 时用 8k。Flash-lite 不分档。省略时保留指定型号，不保证精确像素。"
                     },
                     "reference_images": {
                       "description": "本机可读取图片的绝对路径或公开 HTTP/HTTPS 图片 URL，不限制文件目录，无需搬到 input。有参考图即编辑。",
@@ -27216,7 +27320,7 @@
                       "type": "string"
                     },
                     "model": {
-                      "default": "gemini-nano-banana-2.1",
+                      "default": "gemini-nano-banana-3",
                       "enum": [
                         "gemini-3.1-flash-lite-image",
                         "nano-banana-pro",
@@ -27224,7 +27328,11 @@
                         "gemini-nano-banana-2.1-2k",
                         "gemini-nano-banana-2.1-4k",
                         "nano-banana-pro-2k",
-                        "nano-banana-pro-4k"
+                        "nano-banana-pro-4k",
+                        "gemini-nano-banana-3",
+                        "gemini-nano-banana-3-2k",
+                        "gemini-nano-banana-3-4k",
+                        "gemini-nano-banana-3-8k"
                       ],
                       "type": "string"
                     },
@@ -27634,7 +27742,7 @@
                     "default": null
                   },
                   "model": {
-                    "default": "gemini-nano-banana-2.1",
+                    "default": "gemini-nano-banana-3",
                     "enum": [
                       "gemini-3.1-flash-lite-image",
                       "nano-banana-pro",
@@ -27642,7 +27750,11 @@
                       "gemini-nano-banana-2.1-2k",
                       "gemini-nano-banana-2.1-4k",
                       "nano-banana-pro-2k",
-                      "nano-banana-pro-4k"
+                      "nano-banana-pro-4k",
+                      "gemini-nano-banana-3",
+                      "gemini-nano-banana-3-2k",
+                      "gemini-nano-banana-3-4k",
+                      "gemini-nano-banana-3-8k"
                     ],
                     "type": "string"
                   },
@@ -28107,7 +28219,7 @@
                             "type": "array"
                           },
                           "prompt_target": {
-                            "default": "gemini-nano-banana-2.1",
+                            "default": "gemini-nano-banana-3",
                             "description": "兼容字段；服务器按brief.model与resolution强制归一为本服务实际执行模型，无需填写外部模型。",
                             "maxLength": 100,
                             "minLength": 1,
@@ -29681,7 +29793,7 @@
                         }
                       ],
                       "default": null,
-                      "description": "显式像素尺寸，仅按长边选择模型：≤1024 原版，≤2048 2k，否则 4k；不改变比例或保证输出尺寸。"
+                      "description": "按长边选档，≤1024 用基础版，≤2048 用 2k，其余用 4k。仅 gemini-nano-banana-3 在长边超过 4096 时用 8k。Flash-lite 不分档。省略时保留指定型号，不保证精确像素。"
                     },
                     "reference_images": {
                       "description": "本机可读取图片的绝对路径或公开 HTTP/HTTPS 图片 URL，不限制文件目录，无需搬到 input。有参考图即编辑。",
@@ -29717,7 +29829,7 @@
                       "type": "string"
                     },
                     "model": {
-                      "default": "gemini-nano-banana-2.1",
+                      "default": "gemini-nano-banana-3",
                       "enum": [
                         "gemini-3.1-flash-lite-image",
                         "nano-banana-pro",
@@ -29725,7 +29837,11 @@
                         "gemini-nano-banana-2.1-2k",
                         "gemini-nano-banana-2.1-4k",
                         "nano-banana-pro-2k",
-                        "nano-banana-pro-4k"
+                        "nano-banana-pro-4k",
+                        "gemini-nano-banana-3",
+                        "gemini-nano-banana-3-2k",
+                        "gemini-nano-banana-3-4k",
+                        "gemini-nano-banana-3-8k"
                       ],
                       "type": "string"
                     },

@@ -1,18 +1,19 @@
 # 20项任务、5并发及安全恢复
 
-当前开发源码同步/异步/设计入口均支持单次1–20项，默认全局并发5，允许配置1–20，队列容量默认200（可配20–1000）。同一实际输出目录内各Host共享SQLite事务、任务记录与并发，需设置相同并发数；不同输出目录独立。当前共17 Tools、2 Resources、2 Prompts，新增retry_image_tasks；正式v0.2.2仍是旧8工具版本，尚未发布新版本或更新成员安装。
+当前开发源码同步/异步/设计入口均支持单次1–20项，默认全局并发5，允许配置1–20，队列容量默认200（可配20–1000）。同一实际输出目录内各Host共享SQLite事务、任务记录与并发，需设置相同并发数；不同输出目录独立。工具清单与当前安装支持的型号可分别用 `tools/list` 和 `list_models` 核对。
 
 ## 模型适配
 
-全线使用以下三个模型家族，保留已有分辨率变体，不再把旧绘图模型作为导出目标：
+当前源码支持以下四个模型家族。
 
 | 家族 | API能力 | 已有变体 |
 |---|---|---|
-| gemini-3.1-flash-lite-image | Gemini、Chat；auto选择Gemini | 无2k/4k路由 |
+| gemini-3.1-flash-lite-image | Gemini、Chat；auto选择Gemini | 不分档 |
 | nano-banana-pro | DALL·E Generations/Edits；有参考图时auto选择Edits | -2k、-4k |
 | gemini-nano-banana-2.1 | DALL·E Generations、Gemini、Chat；auto选择Generations | -2k、-4k |
+| gemini-nano-banana-3 | DALL·E Generations、Gemini、Chat，auto 选择 Generations | -2k、-4k、-8k |
 
-list_models返回三个base_models及共7个可选标识。复刻的prompt_target兼容字段由服务器按brief.model和resolution归一，导出包含真实execution_model/api_format/endpoint、画幅及像素需求，和实际提交共用矩阵及提示编译器。三个模型保持同样的风格图/商品图角色控制结构；具体多图效果须实际验证。
+`list_models` 返回 4 个基础模型及含变体在内的 11 个标识。新任务省略 `model` 时默认选择 `gemini-nano-banana-3`。3 系列显式分辨率长边超过 4096px 时选 8k，其他档位沿用 2.1 规则。未指定尺寸时保留所选型号。复刻的prompt_target兼容字段由服务器按brief.model和resolution归一，导出包含真实execution_model/api_format/endpoint、画幅及像素需求，和实际提交共用矩阵及提示编译器。各家族保持同样的风格图/商品图角色控制结构；具体多图效果须实际验证。
 
 ## 重试按阶段执行
 

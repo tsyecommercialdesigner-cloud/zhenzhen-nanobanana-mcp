@@ -1,16 +1,19 @@
-# 当前上游与本地任务契约（0.2.0）
+# 上游与本地任务契约
 
 后续[004同步入口](../../004-sync-image-tools/spec.md)复用此上游映射与共享账本，不增加供应商端点或重试。当前mcp.json注册快照已包含开发版generate_images/wait_image_tasks；本文原异步协议和发布版本历史保留。
 
-来源：[新 API 文档](../../../docs/API-ENDPOINT.md)，2026-10-20；四个分辨率变体按用户确认继承基础模型限制。001 旧契约仅保留历史。底层仍为同步绘图 API，异步队列由本地 MCP 实现，无供应商 task/job 查询端点。
+来源：[新 API 文档](../../../docs/API-ENDPOINT.md)，2026-10-20，2026-12-14 补充 3 系列。各分辨率变体继承基础模型接口限制。001 旧契约仅保留历史。底层仍为同步绘图 API，异步队列由本地 MCP 实现，无供应商 task/job 查询端点。
 
 | 基础模型及其变体 | Gemini | Chat | Generations | Edits |
 |---|---|---|---|---|
 | gemini-3.1-flash-lite-image | 是 | 是 | 否 | 否 |
 | nano-banana-pro / -2k / -4k | 否 | 否 | 是 | 是 |
 | gemini-nano-banana-2.1 / -2k / -4k | 是 | 是 | 是 | 否 |
+| gemini-nano-banana-3 / -2k / -4k / -8k | 是 | 是 | 是 | 否 |
 
-自动路由 Flash-lite→Gemini，其余→DALL·E；pro 有参考图时选择 Edits，其余 DALL·E 走 Generations。显式端点约束同表，不支持组合整批拒绝。显式像素长边≤1024基础版、≤2048为2k、其余4k，Flash-lite忽略；只替换模型名，不发送 size 或分辨率参数。
+同步、异步及设计入口省略 `model` 时默认使用 `gemini-nano-banana-3`。显式指定的家族优先，已保存的任务沿用原型号。
+
+自动路由 Flash-lite→Gemini，其余→DALL·E；pro 有参考图时选择 Edits，其余 DALL·E 走 Generations。显式端点约束同表，不支持组合整批拒绝。未提供 resolution 时保留型号。显式长边 ≤1024px 用基础版，1025–2048px 用 2k，更大用 4k。仅 3 系列在长边 >4096px 时用 8k，超过 8192px 仍选最高档。Flash-lite 不分档。只替换模型名，不发送 size 或分辨率参数。仅 3 系列 8k 输出解码和检查点恢复允许最多 8192² 像素。
 
 默认基地址 `https://ai.t8star.org`；绘图 POST 使用 Bearer 原始密钥，无自动重试、不跟随重定向。下载使用独立、无认证且禁环境代理的客户端。密钥不写入账本。
 
@@ -21,7 +24,7 @@
 | POST /v1/chat/completions | model、messages[{role:user,content:文字}]；有参考图时改为 text + image_url(data URL) 数组 |
 | POST /v1beta/models/{actual_model}:generateContent | contents[{role:user,parts:[text, inlineData{mimeType,data}...]}]，不强加 generationConfig |
 
-Chat/Gemini 在文字中添加“画面比例：X”，不发送文档未确认的比例配置；不承诺像素尺寸。Gemini/Chat 多模态与 Generations 参考图编码是保留的兼容映射，新文档未提供完整收费验证证据。四变体亦未在本次实测。
+Chat/Gemini 在文字中添加“画面比例：X”，不发送文档未确认的比例配置；不承诺像素尺寸。Gemini/Chat 多模态与 Generations 参考图编码是保留的兼容映射，新文档未提供完整收费验证证据。3 系列四个型号仅完成离线验证。
 
 响应：DALL·E data[].url（兼容 b64_json）；Gemini candidates[].content.parts[].inlineData/inline_data.data；Chat 明确 Markdown 图片或 image_url 图片字段。纯文本不作成功图片。下载/解码后验证内容、字节/像素/数量，保存 UUID 路径与 SHA256。HTTP、业务错误或无效响应返回 failed；网络或超时若已进入发送阶段返回 unknown。任何失败不表示免费，不自动重试。
 

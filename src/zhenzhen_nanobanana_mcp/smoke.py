@@ -75,8 +75,32 @@ async def check(mode: str, temporary: Path):
         assert catalog.structured_content["api_key_configured"] is True
         assert catalog.structured_content["local_file_access"] == "readable_files"
         assert catalog.structured_content["input_dirs"] == []
-        assert len(catalog.structured_content["models"]) == 7
-        assert catalog.structured_content["default_model"] == "gemini-nano-banana-2.1"
+        assert len(catalog.structured_content["models"]) == 11
+        assert "gemini-nano-banana-3" in catalog.structured_content["base_models"]
+        for suffix in ("", "-2k", "-4k", "-8k"):
+            model = "gemini-nano-banana-3" + suffix
+            assert model in catalog.structured_content["models"]
+            assert set(catalog.structured_content["capabilities"][model]) == {
+                "gemini",
+                "chat",
+                "dalle",
+            }
+            assert catalog.structured_content["supported_endpoints"][model] == ["generations"]
+        default_model = catalog.structured_content["default_model"]
+        assert default_model == "gemini-nano-banana-3"
+        schemas = {tool.name: tool.input_schema["properties"] for tool in tools}
+        for name in ("submit_image_tasks", "generate_images"):
+            task = schemas[name]["tasks"]["items"]["properties"]
+            assert task["model"]["default"] == default_model
+        for name in (
+            "plan_ecommerce_design",
+            "plan_reference_replica",
+            "build_product_suite_prompts",
+            "build_reference_replica_prompts",
+        ):
+            assert schemas[name]["brief"]["properties"]["model"]["default"] == default_model
+        replica = schemas["plan_reference_replica"]["replica"]["properties"]
+        assert replica["prompt_target"]["default"] == default_model
         assert catalog.structured_content["sync_generation"] is True
         for name in ("generate_images", "wait_image_tasks"):
             schema = next(tool for tool in tools if tool.name == name).input_schema
@@ -232,7 +256,7 @@ async def check(mode: str, temporary: Path):
         )
         assert replica_prompt.messages
         resource = await client.read_resource("nanobanana://capabilities")
-        assert "gemini-nano-banana-2.1" in resource[0].text
+        assert json.loads(resource[0].text)["default_model"] == default_model
         prompt = await client.get_prompt("ecommerce_brief", {"product_name": "收纳篮"})
         assert prompt.messages
         return {

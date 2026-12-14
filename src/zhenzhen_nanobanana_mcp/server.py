@@ -17,6 +17,7 @@ from .replica_tools import register_replica_tools
 from .suite_tools import register_suite_tools
 from .reference_tools import register_reference_tools
 from .models import (
+    DEFAULT_MODEL,
     MODELS,
     AspectRatio,
     BatchResult,
@@ -111,11 +112,11 @@ def create_server(
 
     @mcp.tool(annotations={"readOnlyHint": True, "openWorldHint": False})
     def list_models() -> ModelCatalog:
-        """列出三个模型家族及已有2k/4k变体（共7个标识）、API格式、目录与限制；不联网、不返回密钥。"""
+        """列出模型家族、分辨率变体、API 格式、DALL·E 端点、目录与限制。不联网，不返回密钥。"""
         return ModelCatalog(
             models=list(MODELS),
             api_formats=["dalle", "chat", "gemini"],
-            default_model="gemini-nano-banana-2.1",
+            default_model=DEFAULT_MODEL,
             default_api_format="dalle",
             max_batch_items=MAX_BATCH_ITEMS,
             max_reference_images=4,
@@ -127,7 +128,7 @@ def create_server(
                     ["generations", "edits"]
                     if base_model(model) == "nano-banana-pro"
                     else ["generations"]
-                    if base_model(model) == "gemini-nano-banana-2.1"
+                    if "dalle" in FORMAT_SUPPORT[base_model(model)]
                     else []
                 )
                 for model in MODELS
@@ -349,6 +350,7 @@ def create_server(
         return json.dumps(
             {
                 "models": list(MODELS),
+                "default_model": DEFAULT_MODEL,
                 "api_formats": ["dalle", "chat", "gemini"],
                 "capabilities": {model: FORMAT_SUPPORT[base_model(model)] for model in MODELS},
                 "operations": [

@@ -217,7 +217,7 @@ def export_replica(
         items=items,
         notes=[
             "提示词与实际队列使用同一编译器；须按input_images的顺序附图，单独复制文本不能替代图像输入。",
-            "提示适配当前三个模型家族；prompt_target和execution_model均为实际分档模型，api_format/endpoint按同一能力矩阵解析。",
+            "提示适配本服务支持的模型家族；prompt_target和execution_model均为实际分档模型，api_format/endpoint按同一能力矩阵解析。",
             "导出不收费，也不代表用户已批准方案。执行需confirm_ecommerce_design和本次收费授权。",
             "视觉/类目分析来自Host，不是服务器独立识图或对风格相似度的保证。",
         ],

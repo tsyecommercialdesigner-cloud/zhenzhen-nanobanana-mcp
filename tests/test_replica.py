@@ -187,7 +187,7 @@ class ReplicaTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("# Logical Structure", text)
         self.assertIn("蓝色陶瓷杯", text)
         self.assertNotIn("竞品销量99999", text)
-        self.assertEqual(result.execution_model, "gemini-nano-banana-2.1")
+        self.assertEqual(result.execution_model, "gemini-nano-banana-3")
         self.assertEqual(result.aspect_ratio, "1:1")
         self.assertIn("画幅比例：1:1", text)
         self.queue.storage.provider.render.assert_not_awaited()
@@ -203,16 +203,17 @@ class ReplicaTests(unittest.IsolatedAsyncioTestCase):
         exported = export_replica(self.design, "replica", 1, ["hero"])
         self.assertIn("# Logical Structure", exported.items[0].prompt_markdown)
         self.assertIn(">## Visual Flow", exported.items[0].prompt_markdown)
-        self.assertEqual(exported.execution_model, "gemini-nano-banana-2.1-2k")
+        self.assertEqual(exported.execution_model, "gemini-nano-banana-3-2k")
         self.assertEqual(exported.resolution.width, 2048)
         self.assertIn("用户像素需求：2048x2048", exported.items[0].prompt_markdown)
 
-    async def test_replica_targets_all_three_actual_model_families(self):
+    async def test_replica_targets_all_actual_model_families(self):
         for index, (model, api, endpoint) in enumerate(
             (
                 ("gemini-3.1-flash-lite-image", "gemini", "generateContent"),
                 ("nano-banana-pro", "dalle", "edits"),
                 ("gemini-nano-banana-2.1", "dalle", "generations"),
+                ("gemini-nano-banana-3-8k", "dalle", "generations"),
             )
         ):
             record = await self.plan(design_id=f"family{index}", model=model)

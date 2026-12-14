@@ -200,7 +200,12 @@ class SuiteTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_each_model_family_routes_actual_format_and_resolution(self):
         for index, model in enumerate(
-            ("gemini-3.1-flash-lite-image", "nano-banana-pro", "gemini-nano-banana-2.1")
+            (
+                "gemini-3.1-flash-lite-image",
+                "nano-banana-pro",
+                "gemini-nano-banana-2.1",
+                "gemini-nano-banana-3",
+            )
         ):
             brief = self.brief(model=model)
             data = brief.model_dump(mode="json")

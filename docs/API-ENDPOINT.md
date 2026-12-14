@@ -2,14 +2,16 @@
 - gemini-3.1-flash-lite-image 支持 [Gemini Official Format, OpenAI Chat Completions]
 - nano-banana-pro 仅支持 [OpenAI Dall-e Format: Generations, OpenAI Dall-e Format: Edits]
 - gemini-nano-banana-2.1 支持 [Gemini Official Format, OpenAI Chat Completions, OpenAI Dall-e Format: Generations]
+- gemini-nano-banana-3、gemini-nano-banana-3-2k、gemini-nano-banana-3-4k、gemini-nano-banana-3-8k 支持 [Gemini Official Format, OpenAI Chat Completions, OpenAI Dall-e Format: Generations]
 
-本页以用户于 2026-10-20（Asia/Shanghai）补充的支持范围为准：
+2026-12-14 在 2026-10-20 接口范围的基础上，按用户提供的接口清单新增 3 系列。下文的 `gemini-nano-banana-3` 系列均包含上述四个型号。调用时使用完整型号，Gemini 将其放入路径，Chat 与 Generations 将其放入 JSON 的 `model` 字段。历史探针没有覆盖该系列。
 
 | 模型 | Gemini Official Format | OpenAI Chat Completions | Dall-e Generations | Dall-e Edits |
 | --- | --- | --- | --- | --- |
 | gemini-3.1-flash-lite-image | 支持 | 支持 | 不支持 | 不支持 |
 | nano-banana-pro | 不支持 | 不支持 | 支持 | 支持 |
 | gemini-nano-banana-2.1 | 支持 | 支持 | 支持 | 不支持 |
+| gemini-nano-banana-3 系列 | 支持 | 支持 | 支持 | 不支持 |
 
 原接口名称 `gemini-2.5-pro:generateContent` 统一更正为 **Gemini Official Format**；实际请求仍使用 `/v1beta/models/{model}:generateContent`，将 model 替换为该格式支持的模型名。`generationConfig` 及所列嵌套配置均非必填。
 
@@ -34,7 +36,7 @@ paths:
     post:
       summary: Gemini Official Format
       deprecated: false
-      description: Gemini Official Format。当前支持 gemini-3.1-flash-lite-image、gemini-nano-banana-2.1；不支持 nano-banana-pro。路径中的
+      description: Gemini Official Format。当前支持 gemini-3.1-flash-lite-image、gemini-nano-banana-2.1、gemini-nano-banana-3 系列；不支持 nano-banana-pro。路径中的
         model 替换为所选模型名；generationConfig 及所列嵌套配置均非必填。
       tags:
       - 聊天(Chat)/Gemini Official Format
@@ -48,6 +50,10 @@ paths:
           enum:
           - gemini-3.1-flash-lite-image
           - gemini-nano-banana-2.1
+          - gemini-nano-banana-3
+          - gemini-nano-banana-3-2k
+          - gemini-nano-banana-3-4k
+          - gemini-nano-banana-3-8k
       - name: Content-Type
         in: header
         description: ''
@@ -120,7 +126,7 @@ servers:
 security: []
 ```
 
-**支持范围：** `gemini-3.1-flash-lite-image`、`gemini-nano-banana-2.1`；`nano-banana-pro` 不支持此格式。
+**支持范围：** `gemini-3.1-flash-lite-image`、`gemini-nano-banana-2.1`、`gemini-nano-banana-3` 系列；`nano-banana-pro` 不支持此格式。
 
 路径为 `/v1beta/models/{model}:generateContent`，模型名放在路径中，不需要额外 body model。原固定 `/v1beta/models/gemini-2.5-pro:generateContent` 属于另一个模型路径，不能代替本项目的模型选择。
 
@@ -128,7 +134,7 @@ security: []
 
 ## Request Example
 
-`{{MODEL}}` 选择 `gemini-3.1-flash-lite-image` 或 `gemini-nano-banana-2.1`。
+`{{MODEL}}` 选择 `gemini-3.1-flash-lite-image`、`gemini-nano-banana-2.1`、`gemini-nano-banana-3` 系列。
 
 Python(Requests):
 
@@ -326,7 +332,7 @@ paths:
     post:
       summary: OpenAI Chat Completions
       deprecated: false
-      description: OpenAI Chat Completions。当前支持 gemini-3.1-flash-lite-image、gemini-nano-banana-2.1；不支持 nano-banana-pro。以下通用参数保留原始规范与适用模型的实测修订，不代表全部语义能力已验证。
+      description: OpenAI Chat Completions。当前支持 gemini-3.1-flash-lite-image、gemini-nano-banana-2.1、gemini-nano-banana-3 系列；不支持 nano-banana-pro。以下通用参数保留原始规范与适用模型的实测修订，不代表全部语义能力已验证。
       tags:
       - 聊天(Chat)
       parameters:
@@ -360,10 +366,14 @@ paths:
               properties:
                 model:
                   type: string
-                  description: 当前支持 gemini-3.1-flash-lite-image 或 gemini-nano-banana-2.1。
+                  description: 当前支持 gemini-3.1-flash-lite-image、gemini-nano-banana-2.1、gemini-nano-banana-3 系列。
                   enum:
                   - gemini-3.1-flash-lite-image
                   - gemini-nano-banana-2.1
+                  - gemini-nano-banana-3
+                  - gemini-nano-banana-3-2k
+                  - gemini-nano-banana-3-4k
+                  - gemini-nano-banana-3-8k
                 messages:
                   type: array
                   items:
@@ -584,7 +594,7 @@ servers:
 security: []
 ```
 
-**支持范围：** `gemini-3.1-flash-lite-image`、`gemini-nano-banana-2.1`；`nano-banana-pro` 不支持此格式。
+**支持范围：** `gemini-3.1-flash-lite-image`、`gemini-nano-banana-2.1`、`gemini-nano-banana-3` 系列；`nano-banana-pro` 不支持此格式。
 
 以下参数对照使用当前仍支持 Chat 的 `gemini-3.1-flash-lite-image`，因此保留相应类型修订：
 
@@ -601,7 +611,7 @@ security: []
 
 ## Request Example
 
-`{{MODEL}}` 选择 `gemini-3.1-flash-lite-image` 或 `gemini-nano-banana-2.1`。
+`{{MODEL}}` 选择 `gemini-3.1-flash-lite-image`、`gemini-nano-banana-2.1`、`gemini-nano-banana-3` 系列。
 
 Python(Requests):
 
@@ -784,7 +794,7 @@ fetch("https://ai.t8star.org/v1/chat/completions", requestOptions)
 
 # OpenAI Dall-e Format
 
-本格式按模型限制端点：`nano-banana-pro` 支持 Generations 与 Edits；`gemini-nano-banana-2.1` 仅支持 Generations；`gemini-3.1-flash-lite-image` 不支持本格式。
+本格式按模型限制端点：`nano-banana-pro` 支持 Generations 与 Edits；`gemini-nano-banana-2.1`、`gemini-nano-banana-3` 系列仅支持 Generations；`gemini-3.1-flash-lite-image` 不支持本格式。
 
 `nano-banana-pro` 返回图片 URL；官方返回空图导致的失败不扣费，按补充信息记录，未独立核对账单。原始文档中的旧模型别名、4K 描述及其他模型的历史探针不扩展为当前模型的能力或计费保证。
 
@@ -803,7 +813,7 @@ paths:
     post:
       summary: Nano-banana(Generations)
       deprecated: false
-      description: OpenAI Dall-e Format 的 Generations。仅支持 nano-banana-pro、gemini-nano-banana-2.1；gemini-3.1-flash-lite-image
+      description: OpenAI Dall-e Format 的 Generations。仅支持 nano-banana-pro、gemini-nano-banana-2.1、gemini-nano-banana-3 系列；gemini-3.1-flash-lite-image
         不支持本格式。nano-banana-pro 返回图片 URL；按补充说明，官方返回空图导致的失败不扣费。
       tags:
       - 绘图模型/OpenAI Dall-e 格式
@@ -827,6 +837,10 @@ paths:
                   enum:
                   - nano-banana-pro
                   - gemini-nano-banana-2.1
+                  - gemini-nano-banana-3
+                  - gemini-nano-banana-3-2k
+                  - gemini-nano-banana-3-4k
+                  - gemini-nano-banana-3-8k
                   example: nano-banana-pro
                 prompt:
                   type: string
@@ -920,13 +934,13 @@ servers:
 security: []
 ```
 
-**支持范围：** `nano-banana-pro`、`gemini-nano-banana-2.1`；`gemini-3.1-flash-lite-image` 不支持。
+**支持范围：** `nano-banana-pro`、`gemini-nano-banana-2.1`、`gemini-nano-banana-3` 系列；`gemini-3.1-flash-lite-image` 不支持。
 
 两个受支持模型都已观察到 `data[].url` 返回。`nano-banana-pro` 的 URL 返回形式另由本次补充确认。原始规范的 aspect_ratio 枚举、image 字符串数组及 response_format 描述保留，但当前模型的各参数组合尚未逐项验证。此前对 `gemini-3.1-flash-lite-image` 做的 Data URL / 裸 Base64 / b64_json 测试，不能用来认定本节支持模型的参数行为。
 
 ## Request Example
 
-`{{MODEL}}` 选择 `nano-banana-pro` 或 `gemini-nano-banana-2.1`；下方为无参考图最小请求。
+`{{MODEL}}` 选择 `nano-banana-pro`、`gemini-nano-banana-2.1`、`gemini-nano-banana-3` 系列；下方为无参考图最小请求。
 
 Python(Requests):
 
@@ -1056,7 +1070,7 @@ paths:
     post:
       summary: Nano-banana(Edits)
       deprecated: false
-      description: OpenAI Dall-e Format 的 Edits。仅支持 nano-banana-pro；gemini-nano-banana-2.1、gemini-3.1-flash-lite-image
+      description: OpenAI Dall-e Format 的 Edits。仅支持 nano-banana-pro；gemini-nano-banana-2.1、gemini-nano-banana-3 系列、gemini-3.1-flash-lite-image
         不支持本端点。nano-banana-pro 返回图片 URL；按补充说明，官方返回空图导致的失败不扣费。
       tags:
       - 绘图模型/OpenAI Dall-e 格式
@@ -1174,7 +1188,7 @@ servers:
 security: []
 ```
 
-**支持范围：仅 `nano-banana-pro`。** `gemini-nano-banana-2.1`、`gemini-3.1-flash-lite-image` 均不支持 Edits，即使历史探针曾取得 200，也不列为兼容模型。
+**支持范围：仅 `nano-banana-pro`。** `gemini-nano-banana-2.1`、`gemini-nano-banana-3` 系列、`gemini-3.1-flash-lite-image` 均不支持 Edits，即使历史探针曾取得 200，也不列为兼容模型。
 
 补充信息确认 `nano-banana-pro` 支持 Edits；历史实测的无参考图请求成功，图片返回 URL。相同模型的蓝圆 PNG 单图请求（包括简化提示 `A red circle.`）仍返回 451，因此目前有接口支持说明和无参考图成功样例，尚无参考图编辑成功样例。证据：[实测记录 `edits-1`](validation/2026-10-20/edits-1.json)、[实测记录 `followup-edits-1-simple`](validation/2026-10-20/followup-edits-1-simple.json)、[实测记录 `followup-edits-1-no-reference`](validation/2026-10-20/followup-edits-1-no-reference.json)。
 

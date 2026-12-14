@@ -627,7 +627,7 @@ class TaskQueue:
                             "UPDATE image_tasks SET recovery_attempts=recovery_attempts+1,cycle_attempts=cycle_attempts+1 WHERE seq=? AND owner=? AND state='recovering'",
                             (seq, self.owner),
                         )
-                    media = await self.storage.provider.collect(sources)
+                    media = await self.storage.provider.collect(sources, row["actual_model"])
                 else:
                     references = await self.prepare_inputs(row, task)
                     if not self.settings.api_key:

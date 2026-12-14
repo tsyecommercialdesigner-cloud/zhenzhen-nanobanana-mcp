@@ -4,7 +4,15 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, model_validator
 
-from .models import ApiFormat, AspectRatio, Contract, ModelName, RequestId, Resolution
+from .models import (
+    DEFAULT_MODEL,
+    ApiFormat,
+    AspectRatio,
+    Contract,
+    ModelName,
+    RequestId,
+    Resolution,
+)
 
 Detail = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=700)]
 Category = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
@@ -86,7 +94,7 @@ class ReplicaSpec(Contract):
     adaptations: list[AdaptationDecision] = Field(min_length=1, max_length=15)
     frames: list[ReplicaFrame] = Field(min_length=1, max_length=48)
     prompt_target: Category = Field(
-        default="gemini-nano-banana-2.1",
+        default=DEFAULT_MODEL,
         description="兼容字段；服务器按brief.model与resolution强制归一为本服务实际执行模型，无需填写外部模型。",
     )
     open_questions: list[Detail] = Field(default_factory=list, max_length=10)

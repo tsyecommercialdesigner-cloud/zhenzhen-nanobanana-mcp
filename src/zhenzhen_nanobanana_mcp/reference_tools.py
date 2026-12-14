@@ -74,7 +74,7 @@ def register_reference_tools(mcp: FastMCP, queue: TaskQueue):
         文案/字体/层级比例，frames只写本图内容与composition，不接受scene/style等逐图覆盖。
         scope=series时brief.kind与各frame.kind一致；product_suite时brief.kind=main，主图/详情/SKU三类齐全。
         frame使用已有12模板的信息目的，但composition由Agent适配参考；SKU需自身实图/真实属性/合法事实ID。
-        返回design、共享style_digest与每图task.prompt/实际三模型配置/input_images角色和SHA；缺信息无可执行提示。
+        返回design、共享style_digest与每图task.prompt/实际模型配置/input_images角色和SHA；缺信息无可执行提示。
         导出与实际执行共用ReplicaDrawingPrompt→ImageTask校验和编译器。下一步只读导出研讨→confirm_ecommerce_design
         →明确收费授权后submit_ecommerce_design。新版本须重新确认，不能用普通edits或替换task.prompt。
         原plan_reference_replica/export_reference_replica保留兼容历史replica，不原地转换旧任务。
