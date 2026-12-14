@@ -1,0 +1,13 @@
+{
+  "schema_version": 3,
+  "status": "ready",
+  "selection": {
+    "authorization_id": "fb647b6a-2bd0-4091-858e-bc1714a0592b",
+    "mode": "quick",
+    "source": "direct-request",
+    "scope_confirmation": "按正式发布的 v0.4.0 标签、完整提交、CI、CD、附件与独立安装实测回填 MANUAL.md，保持 README 安装摘要一致，通过 dev 到 main 的文档 PR 归档，不重复发布。",
+    "verification_strategy": "bounded",
+    "confirmed_at": "2026-12-14T07:58:04.023Z"
+  },
+  "hash": "sha256:f32fe33180911d46d925262cd182d1bb9ce2d5e2c33e6232c944806da23d71aa"
+}
