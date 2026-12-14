@@ -2,7 +2,7 @@
 
 本手册面向 [v0.4.1](docs/RELEASE-0.4.1.md)，提供 21 Tools、9 Resources、6 Prompts，包含同步/异步出图、[设计研讨与确认](docs/ECOMMERCE-DESIGN.md)、[共享规范竞品复刻](docs/REFERENCE-REPLICA-UPGRADE.md)、[同款整套提示词](docs/PRODUCT-SUITE.md)及[20项/5并发可靠队列](docs/QUEUE-RELIABILITY.md)。安装前核对正式 Release 和 `release-eligibility.json`。
 
-本次发布不会自动更新已安装的服务或修改 Host 配置。原最小DSH profile看图未通过的历史说明保留；独立CLI补齐附件与视觉模型路由后已通过[Agent实际看图](docs/DSH-VISION-HOST-VALIDATION.md)，Desktop GUI与现用完整profile仍未验收。历史[16图验收](specs/010-live-ecommerce-validation/verification.md)为7图Agent通过、9图需修订，不自动重画或等同全部可上架。安装概览见[README](README.md)，发布边界见[v0.4.0说明](docs/RELEASE-0.4.0.md)。
+本次发布不会自动更新已安装的服务或修改 Host 配置。原最小DSH profile看图未通过的历史说明保留；独立CLI补齐附件与视觉模型路由后已通过[Agent实际看图](docs/DSH-VISION-HOST-VALIDATION.md)，Desktop GUI与现用完整profile仍未验收。历史[16图验收](specs/010-live-ecommerce-validation/verification.md)为7图Agent通过、9图需修订，不自动重画或等同全部可上架。安装概览见[README](README.md)，发布边界见[v0.4.1 说明](docs/RELEASE-0.4.1.md)。
 
 ## 1. 环境准备
 
@@ -14,14 +14,14 @@
 |---|---|
 | 项目目录、发行包、服务标识 | `zhenzhen-nanobanana-mcp`（23 字符） |
 | Python 模块 | `zhenzhen_nanobanana_mcp` |
-| 上一正式版 | [v0.4.0 正式版](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.0)，2026-12-14 15:57:22（北京时间）公开，Release ID `481273384` |
-| 上一版标签提交 | [`275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693`](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/commit/275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693) |
-| 上一版构建与发布 | [main Windows CI #49238132790](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49238132790) 的 11 个阶段、177 项测试通过。[Release #49238779150](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49238779150) 已复验并生成草稿，附件核对后正式公开 |
+| 安装目标版本 | [v0.4.1 正式版](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.1) 于 2026-12-14 17:05:31（北京时间）公开，Release ID `481344044` |
+| 标签提交 | [`4ea55f2f0360e6c42f7abc87fda7341b54b981b8`](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/commit/4ea55f2f0360e6c42f7abc87fda7341b54b981b8) |
+| 构建与发布 | [main Windows CI #49248248729](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49248248729) 的 11 个阶段、184 项测试通过。[Release #49249185989](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49249185989) 完成复验，草稿附件核对后正式公开 |
 | 运行环境 | Windows x64，PowerShell 7，Git；Python 精确 `3.12.14`，已验证 uv `0.12.9` |
 | 框架与 SDK | FastMCP `4.1.2`、MCP SDK `2.3.0`，以项目锁文件为准 |
 | 已验收协议 | `2026-07-28` 请求级元数据模式、兼容 `2025-11-25` 初始化握手模式 |
 | Host 配置 | Cherry Studio、Codex、Claude Code；DSH 共用补丁适用于 web、desktop、multica 三种 profile，需逐份合并 |
-| 实测边界 | Windows 独立目录从 v0.4.0 标签锁定安装，双模式 stdio 各发现 21 个工具、9 个资源、6 个提示模板。共 11 个型号，默认 `gemini-nano-banana-3`。未在现用 Host 上复验，未调用收费绘图接口 |
+| 实测边界 | Windows 独立安装和覆盖升级、回滚均通过。双模式 stdio 各发现 21 个工具、9 个资源、6 个提示模板。未升级现用安装，未复验真实 Host 或收费绘图 |
 
 历史v0.2.2对应 [Windows CI39571818062](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/39571818062) 及[发布安装验收](docs/RELEASE-0.2.2-ACCEPTANCE.md)。当时的 D 盘升级与重启验收见[本机v0.2.2验收](docs/LOCAL-V0.2.2-UPGRADE-ACCEPTANCE.md)，更早迁移见[历史验收](docs/LOCAL-D-DRIVE-MIGRATION-ACCEPTANCE.md)。成员安装请使用已发布标签。手册回填提交与发布标签的提交不同。
 
@@ -51,7 +51,7 @@
 
 ## 2. 项目初始化
 
-以下安装示例面向 v0.4.1，须待正式发布后执行，包含 21 个工具。安装器核对正式Release、完整提交和CI，继续拒绝草稿、预发布或资格记录不匹配的版本；仅有标签不等于满足安装资格。
+以下安装示例使用已正式公开的 v0.4.1，包含 21 个工具。安装器核对正式Release、完整提交和CI，继续拒绝草稿、预发布或资格记录不匹配的版本；仅有标签不等于满足安装资格。
 
 ### 首次安装
 
@@ -69,8 +69,8 @@ if ($LASTEXITCODE -ne 0) { throw '仓库获取失败。' }
 $ActualCommit = git -C $ProjectDir rev-parse HEAD
 if ($LASTEXITCODE -ne 0) { throw '无法读取标签提交，停止安装。' }
 $Evidence = & (Join-Path $ProjectDir 'scripts\install-from-github.ps1') -Tag $ReleaseTag -VerifyOnly
-$ExpectedCommit = $Evidence.Commit
-if ($ExpectedCommit -cnotmatch '^[0-9a-f]{40}$') { throw '发布资格记录与 v0.4.1 提交不一致。' }
+$ExpectedCommit = '4ea55f2f0360e6c42f7abc87fda7341b54b981b8'
+if ($Evidence.Commit -cne $ExpectedCommit) { throw '发布资格记录与 v0.4.1 提交不一致。' }
 if ($ActualCommit -cne $ExpectedCommit -or $Evidence.Tag -cne $ReleaseTag) { throw '发布记录不匹配。' }
 uv --directory $ProjectDir sync --locked --no-dev
 if ($LASTEXITCODE -ne 0) { throw '运行依赖安装失败。' }
@@ -398,7 +398,7 @@ uv --directory 'D:\MCP\zhenzhen-nanobanana-mcp' run --no-sync python -m zhenzhen
 
 先让当前任务结束，停用所有共享此输出目录的 MCP 进程，另行备份私有数据。收费任务状态不明时先按原三元组查询，旧批次按 `request_id` 查询，不因升级重发。此处适用于已有 Git 安装，默认路径为 `D:\MCP\zhenzhen-nanobanana-mcp`。
 
-**准备升级脚本。** v0.3.1 和 v0.4.0 标签都不包含新升级脚本。请从提供本手册的同一份可信维护源码中取得 [upgrade-from-github.ps1](scripts/upgrade-from-github.ps1) 和 [install-from-github.ps1](scripts/install-from-github.ps1)，将两个脚本保存在现用安装目录以外的同一文件夹。也可以直接使用该维护源码的 `scripts` 目录。保留这两个文件供回滚使用。在该文件夹打开 PowerShell 7，每次只运行下列一种命令。
+**准备升级脚本。** v0.3.1 和 v0.4.0 标签都不包含新升级脚本。从 v0.4.1 标签取得 [upgrade-from-github.ps1](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/blob/v0.4.1/scripts/upgrade-from-github.ps1) 和 [install-from-github.ps1](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/blob/v0.4.1/scripts/install-from-github.ps1)，在各文件页面点击 Download raw file。将两个文件保存在现用安装目录以外的同一文件夹，留作回滚使用。在该文件夹打开 PowerShell 7，每次只运行下列一种命令。
 
 **覆盖升级。** 希望以正式版替换已跟踪文件的本地改动时，运行以下一条命令。
 
@@ -412,10 +412,10 @@ pwsh -NoProfile -File '.\upgrade-from-github.ps1' -Overwrite
 pwsh -NoProfile -File '.\upgrade-from-github.ps1'
 ```
 
-- 两种方式都默认以 v0.4.1 为目标，正式发布前请勿执行。自定义安装位置时追加 `-ProjectDir '安装目录的绝对路径'`。脚本核对 origin、正式 Release、必需 CI、标签和资格记录中的完整提交。指定其他版本时同时提供 `-Tag` 和 `-ExpectedCommit`，额外核对已知提交。
+- 两种方式都默认以 v0.4.1 为目标。自定义安装位置时追加 `-ProjectDir '安装目录的绝对路径'`。脚本核对 origin、正式 Release、必需 CI、标签和资格记录中的完整提交。指定其他版本时同时提供 `-Tag` 和 `-ExpectedCommit`，额外核对已知提交。
 - 覆盖模式发现已跟踪改动时先用本地 `git stash push` 保存暂存区和工作区改动，打印原提交及本次备份完整 ID。**保存输出的回滚参数**。改动保留在该安装的本地 Git 仓库中，升级后不自动套用到新版。不要清空 stash 或删除仓库。私有数据需单独备份。
 - 未跟踪文件和忽略文件不加入备份。没有冲突的文档留在原处。`git switch --detach --no-overwrite-ignore` 遇到文件冲突会停止。若仍在原提交且已跟踪区干净，脚本会尝试还原本次改动，备份仍保留。保留 `.env`、NTFS ACL、`outputs`、图片及 SQLite 账本，不执行全目录清理。
-- 切换后核对 HEAD，再执行 `uv sync --locked --no-dev` 和 `scripts\smoke-test.ps1`，最后复核 HEAD。**只在命令退出码为 0 且末行显示 `UPGRADE_OK v0.4.1 <资格记录中的完整提交>` 后重启 Host**。单独看到 `passed` 只能说明协议检查通过。重启后用 `list_models` 核对默认模型及 11 个型号。
+- 切换后核对 HEAD，再执行 `uv sync --locked --no-dev` 和 `scripts\smoke-test.ps1`，最后复核 HEAD。**只在命令退出码为 0 且末行显示 `UPGRADE_OK v0.4.1 4ea55f2f0360e6c42f7abc87fda7341b54b981b8` 后重启 Host**。单独看到 `passed` 只能说明协议检查通过。重启后用 `list_models` 核对默认模型及 11 个型号。
 
 **回滚。** 版本切换后安装或协议失败，继续停用 Host，先核对当前提交。若已切到新提交，从同一脚本文件夹执行下面的命令，将占位符替换为升级输出中的完整 ID。没有本次改动备份时，去掉 `-Backup` 及其值。自定义目录沿用原 `-ProjectDir`。
 
@@ -436,7 +436,7 @@ pwsh -NoProfile -File '.\upgrade-from-github.ps1' -RollbackCommit '<原提交的
 | 来源/内容 | 用途 |
 |---|---|
 | [GitHub仓库](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp) | 默认成员来源；`src/`、元数据/锁/运行时、LICENSE、安全模板、scripts、测试、规范及手册随clone取得 |
-| [v0.4.0 正式版](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.0) | 4 个发布附件，包含资格记录、校验清单、wheel 和源码包。历史核对结果见下文 |
+| [v0.4.1 正式版](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.1) | 4 个发布附件，包括资格记录、校验清单、wheel 和源码包。升级脚本在标签源码的 `scripts` 目录 |
 | `.github/workflows/ci.yml` | dev push、PR及默认分支push的Windows quality检查，Python3.12.14、uv0.12.9 |
 | `.github/workflows/release.yml` | 默认分支手动发起，要求同SHA CI成功并重新验收，通过release环境批准后发tag及草稿Release，核对并另获授权后人工公开；不部署远程服务 |
 | `scripts/check.py` | 本地与CI统一格式、lint、类型、测试/覆盖率、文档、契约、秘密/依赖、构建、协议及独立运行安装检查 |
@@ -444,9 +444,21 @@ pwsh -NoProfile -File '.\upgrade-from-github.ps1' -RollbackCommit '<原提交的
 | `specs/002-github-distribution/` | 本次迁移的需求、方案、任务及验证边界；门禁设置说明见`docs/RELEASE.md` |
 | 本机生成内容 | `.venv`、缓存、dist、test-reports、私有.env和UUID批次图片/账本不进入Git；outputs正式模板仍可跟踪 |
 
-### v0.4.0 发布核对结果
+### v0.4.1 发布核对结果
 
-从 [PR #29](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/pull/29) 引入 3 系列后，[PR #30](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/pull/30) 修复 Windows 队列和日志问题。正式标签指向第 1 节列出的修复后提交。[资格记录](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/download/v0.4.0/release-eligibility.json) 中的版本、提交与成功的 main CI 一致。草稿和正式版的 4 个附件 ID、大小和摘要一致，两个安装包与 [SHA256SUMS](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/download/v0.4.0/SHA256SUMS) 一致。
+[PR #32](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/pull/32) 加入覆盖升级与回滚，[PR #33](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/pull/33) 准备 v0.4.1。公开后的 4 个附件与已核验草稿的 ID、大小和 SHA-256 一致。两个包均通过 [SHA256SUMS](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/download/v0.4.1/SHA256SUMS) 核验，[发布资格记录](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/download/v0.4.1/release-eligibility.json) 与第 1 节的标签提交和 main CI 一致。
+
+| 发布包 | SHA-256 |
+|---|---|
+| `zhenzhen_nanobanana_mcp-0.4.1-py3-none-any.whl` | `5e9af42d79df8fb50a486b015f057cdc9ab0e9d55a7a6278552c9796cff5b046` |
+| `zhenzhen_nanobanana_mcp-0.4.1.tar.gz` | `2e087e47bf90d67592fd7bb75e9d13a9820e0b3d78785ebbd96b612c9bbeee39` |
+
+- **首次安装** 在 Windows 独立目录从 GitHub 正式标签克隆，执行 `-VerifyOnly`、`uv sync --locked --no-dev` 和 `scripts/smoke-test.ps1`。已安装包版本为 0.4.1。两种协议下业务联网调用均为 0。
+- **覆盖升级与回滚** 从 v0.3.1 独立副本开始，模拟 3 个已跟踪文件改动和 1 份未跟踪文档。通过正式版 `-Overwrite` 升级后，模拟 `.env`、两个账本占位文件和文档的 SHA-256 均保持一致。用原提交和备份 ID 回滚后，全部 7 个文件的 SHA-256 均恢复，两个方向的 `.env` ACL 和协议检查均通过。此项验证仅覆盖文件保留，未操作真实任务账本。
+
+### v0.4.0 历史发布核对结果
+
+从 [PR #29](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/pull/29) 引入 3 系列后，[PR #30](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/pull/30) 修复 Windows 队列和日志问题。v0.4.0 标签指向 [275c6a8](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/commit/275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693)，对应 [main CI #49238132790](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49238132790)。[资格记录](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/download/v0.4.0/release-eligibility.json) 中的版本、提交与成功的 main CI 一致。草稿和正式版的 4 个附件 ID、大小和摘要一致，两个安装包与 [SHA256SUMS](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/download/v0.4.0/SHA256SUMS) 一致。
 
 | 发布包 | SHA-256 |
 |---|---|

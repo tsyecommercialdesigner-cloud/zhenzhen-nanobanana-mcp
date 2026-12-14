@@ -1,0 +1,13 @@
+{
+  "schema_version": 3,
+  "status": "ready",
+  "selection": {
+    "authorization_id": "0e917808-251f-4026-ab52-fe0b1a9c31b8",
+    "mode": "quick",
+    "source": "direct-request",
+    "scope_confirmation": "依据 v0.4.1 正式发布元数据与独立安装、覆盖升级及回滚实测，回填手册、README 与任务记录，经文档 PR 归档，不移动标签或再次发布。",
+    "verification_strategy": "bounded",
+    "confirmed_at": "2026-12-14T09:06:12.463Z"
+  },
+  "hash": "sha256:7d1a08d5d772ad28b88f9462c560e09956dfe4acd4be35e562ca3e97e49d96ed"
+}

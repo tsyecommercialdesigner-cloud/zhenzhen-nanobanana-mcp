@@ -2,7 +2,7 @@
 
 v0.4.1 面向家居日用电商，保留 **21 Tools、9 Resources、6 Prompts** 及同步/异步出图。新增 Windows 覆盖升级与回滚，沿用 Nano-Banana-3 四个型号。省略 `model` 时默认使用 `gemini-nano-banana-3`，按显式分辨率选择基础版、2k、4k 或 8k。功能见[设计工作流](docs/ECOMMERCE-DESIGN.md)、[竞品复刻](docs/REFERENCE-REPLICA-UPGRADE.md)、[同款整套模板](docs/PRODUCT-SUITE.md)和[队列可靠性](docs/QUEUE-RELIABILITY.md)。
 
-[v0.4.0](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.0) 已于 2026-12-14 正式发布。已安装的服务需按[手册](MANUAL.md)升级并重启 Host。
+[v0.4.1](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.1) 已于 2026-12-14 正式发布。已安装的服务请按[升级与回滚](MANUAL.md#已有git安装的升级与回滚)更新并重启 Host。
 
 用于家居日用百货电商绘图的本地 MCP Server：商品主图、详情页、场景图、营销海报和参考图编辑。Agent 一次可提交 1–20 项任务，选择异步立即返回，或同步等待完成并落盘后返回；默认并发 5，图片自动保存到本机。生成和编辑会产生供应商费用。
 
@@ -10,13 +10,13 @@ v0.4.1 面向家居日用电商，保留 **21 Tools、9 Resources、6 Prompts** 
 
 ## 安装版本与环境
 
-以下示例面向 v0.4.1，发布后执行，默认目录 `D:\MCP\zhenzhen-nanobanana-mcp`。上一版 v0.4.0 标签提交为 `275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693`，已通过 [Windows CI](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49238132790)。可通过 [release-eligibility.json](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/download/v0.4.0/release-eligibility.json) 核验。
+安装版本为 v0.4.1，默认目录 `D:\MCP\zhenzhen-nanobanana-mcp`。标签提交为 `4ea55f2f0360e6c42f7abc87fda7341b54b981b8`，已通过 [Windows CI](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49248248729)。可通过 [release-eligibility.json](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/download/v0.4.1/release-eligibility.json) 核验。
 
 需要 Windows x64、Git、PowerShell 7、uv（已验证 `0.12.9`）。项目精确使用 Python `3.12.14`，由 uv 按锁定声明准备；FastMCP `4.1.2`、MCP SDK `2.3.0`。首次安装需访问 GitHub、Python 下载源和 PyPI；绘图及图片下载另需业务网络。Linux/macOS/WSL 尚未完成安装验收。
 
 ## 快速安装与配置
 
-在 **PowerShell 7** 执行以下首次安装步骤。只创建父目录，clone 自动创建项目目录；已有 Git 安装见[升级与回滚](MANUAL.md#已有git安装的升级与回滚)。使用维护源码中的 `upgrade-from-github.ps1 -Overwrite` 可在本地备份已跟踪改动后覆盖升级，保留 `.env` 与任务数据。该脚本随 v0.4.1 提供，须待对应 Release 正式公开后使用。
+在 **PowerShell 7** 执行以下首次安装步骤。只创建父目录，clone 自动创建项目目录；已有 Git 安装见[升级与回滚](MANUAL.md#已有git安装的升级与回滚)。使用维护源码中的 `upgrade-from-github.ps1 -Overwrite` 可在本地备份已跟踪改动后覆盖升级，保留 `.env` 与任务数据。旧安装可从 [v0.4.1 标签](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/tree/v0.4.1/scripts) 取得升级和安装脚本。
 
 ```powershell
 & {
@@ -27,8 +27,8 @@ New-Item -ItemType Directory -Path (Split-Path -Parent $ProjectDir) -Force | Out
 git clone --branch v0.4.1 --single-branch 'https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp.git' $ProjectDir
 if ($LASTEXITCODE -ne 0) { throw '仓库获取失败。' }
 $Evidence = & (Join-Path $ProjectDir 'scripts\install-from-github.ps1') -Tag v0.4.1 -VerifyOnly
-$ExpectedCommit = $Evidence.Commit
-if ($ExpectedCommit -cnotmatch '^[0-9a-f]{40}$') { throw '发布资格记录与 v0.4.1 提交不一致。' }
+$ExpectedCommit = '4ea55f2f0360e6c42f7abc87fda7341b54b981b8'
+if ($Evidence.Commit -cne $ExpectedCommit) { throw '发布资格记录与 v0.4.1 提交不一致。' }
 $ActualCommit = git -C $ProjectDir rev-parse HEAD
 if ($LASTEXITCODE -ne 0 -or $ActualCommit -cne $ExpectedCommit -or $Evidence.Tag -cne 'v0.4.1') { throw '正式发布记录不匹配。' }
 uv --directory $ProjectDir sync --locked --no-dev
@@ -67,7 +67,7 @@ stdio 等待输入时没有普通输出属于正常状态。Host 负责启动子
 
 ## 使用流程
 
-v0.4.0 提供 21 个工具，支持同步与异步出图，详见[资源与参数](MANUAL.md#7-资源清单)：
+v0.4.1 提供 21 个工具，支持同步与异步出图，详见[资源与参数](MANUAL.md#7-资源清单)：
 
 | 工具 | 用途 |
 |---|---|
@@ -102,7 +102,7 @@ v0.4.0 提供 21 个工具，支持同步与异步出图，详见[资源与参�
 
 相同身份与相同参数跨同步/异步入口复用记录；参数冲突整组拒绝新增。`queued/preparing/running` 只表示尚未完成；`failed/unknown`、超时或取消不保证未收费，不自动换编号重试。防重范围为同一实际输出目录，保留 SQLite 与图片，不删除账本绕过幂等。此外提供6 Prompts、9 Resources；完整名称与设计流程见手册及对应专题文档。
 
-v0.4.0 默认使用 `gemini-nano-banana-3`，自动走 DALL·E Generations。`nano-banana-pro` 支持 Generations 和 Edits，Flash-lite 支持 Gemini 和 Chat。完整接口矩阵见 [MANUAL.md](MANUAL.md)。
+v0.4.1 默认使用 `gemini-nano-banana-3`，自动走 DALL·E Generations。`nano-banana-pro` 支持 Generations 和 Edits，Flash-lite 支持 Gemini 和 Chat。完整接口矩阵见 [MANUAL.md](MANUAL.md)。
 
 3 系列的基础版、`-2k`、`-4k` 和 `-8k` 均支持 Gemini、Chat 和 Generations。上一版 v0.3.1 默认使用 `gemini-nano-banana-2.1`，不含 3 系列。可免费调用 `list_models`，查看 `default_model` 和可用型号。
 
@@ -112,7 +112,7 @@ v0.4.0 默认使用 `gemini-nano-banana-3`，自动走 DALL·E Generations。`na
 
 [21工具隔离Host验收](docs/HOST-VALIDATION-PR19.md)与[DSH Agent实际看图](docs/DSH-VISION-HOST-VALIDATION.md)记录真实Host后端验证。原最小DSH profile因缺附件/视觉路由未通过看图；补齐后使用codeproxy-anthropic / claude-sonnet-5-5完成CLI Agent识图，Desktop GUI仍未验证。
 
-历史[16图业务验收](specs/010-live-ecommerce-validation/verification.md)只证明相应模型/接口的流程和文件校验，7图Agent通过、9图需修订，不等于全部可上架。新版本发布说明及当前边界见[v0.4.0](docs/RELEASE-0.4.0.md)；旧[v0.2.2安装验收](docs/RELEASE-0.2.2-ACCEPTANCE.md)与[D盘记录](docs/LOCAL-V0.2.2-UPGRADE-ACCEPTANCE.md)保留原范围。全部模型/变体、真实故障恢复及Desktop GUI不因发布而视为通过。
+历史[16图业务验收](specs/010-live-ecommerce-validation/verification.md)只证明相应模型/接口的流程和文件校验，7图Agent通过、9图需修订，不等于全部可上架。新版本发布说明及当前边界见[v0.4.1](docs/RELEASE-0.4.1.md)；旧[v0.2.2安装验收](docs/RELEASE-0.2.2-ACCEPTANCE.md)与[D盘记录](docs/LOCAL-V0.2.2-UPGRADE-ACCEPTANCE.md)保留原范围。全部模型/变体、真实故障恢复及Desktop GUI不因发布而视为通过。
 
 维护者遵循分支 → PR → Windows CI → 评审 → 合并；发布单独授权，先创建草稿，核对后才公开。开发安装使用 `uv sync --locked`、检查使用 `uv run --no-sync python scripts/check.py`；成员只需锁定运行依赖。任务状态见[交付任务](specs/002-github-distribution/tasks.md)。
 
