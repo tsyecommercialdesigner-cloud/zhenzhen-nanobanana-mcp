@@ -4,10 +4,14 @@ import os
 import shutil
 import subprocess
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+TAG = (
+    "v" + tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+)
 SCRIPT = ROOT / "scripts" / "upgrade-from-github.ps1"
 ORIGIN = "https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp.git"
 
@@ -46,7 +50,7 @@ class UpgradeTests(unittest.TestCase):
         self.git("add", "-f", "source.py", "new.local")
         self.git("commit", "-qm", "new")
         self.new = self.git("rev-parse", "HEAD")
-        self.git("tag", "v0.4.0")
+        self.git("tag", TAG)
         self.git("switch", "-q", "--detach", self.old)
         (self.repo / "outputs").mkdir()
         self.private = [self.repo / ".env", self.repo / "outputs/tasks.sqlite3"]
@@ -95,7 +99,7 @@ class UpgradeTests(unittest.TestCase):
         return result.stdout
 
     def upgrade(self, *args, success=True):
-        return self.invoke("-Tag", "v0.4.0", "-ExpectedCommit", self.new, *args, success=success)
+        return self.invoke("-Tag", TAG, "-ExpectedCommit", self.new, *args, success=success)
 
     def test_overwrite_and_rollback_preserve_index_worktree_and_untracked(self):
         self.code.write_text("older work\n")
@@ -107,7 +111,7 @@ class UpgradeTests(unittest.TestCase):
         self.upgrade(success=False)
         self.assertFalse(self.trace.exists())
         output = self.upgrade("-Overwrite")
-        self.assertIn(f"UPGRADE_OK v0.4.0 {self.new}", output)
+        self.assertIn(f"UPGRADE_OK {TAG} {self.new}", output)
         self.assertEqual(self.git("rev-parse", "stash@{1}"), older)
         self.assertEqual(self.git("rev-parse", "HEAD"), self.new)
         backup = self.git("rev-parse", "refs/stash")
@@ -148,10 +152,19 @@ class UpgradeTests(unittest.TestCase):
         self.assertFalse(self.trace.exists())
 
     def test_clean_upgrade_allows_nonconflicting_notes_without_stashing(self):
-        output = self.upgrade()
-        self.assertIn(f"UPGRADE_OK v0.4.0 {self.new}", output)
+        output = self.invoke()
+        self.assertIn(f"UPGRADE_OK {TAG} {self.new}", output)
         self.assertFalse(self.git("stash", "list"))
         self.assertEqual(self.code.read_text(), "new\n")
+
+    def test_unpinned_release_must_match_fetched_tag(self):
+        self.env["RELEASE"] = self.old
+        self.code.write_text("local\n")
+        self.invoke("-Overwrite", success=False)
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.old)
+        self.assertFalse(self.git("stash", "list"))
+        self.assertEqual(self.code.read_text(), "local\n")
+        self.assertFalse(self.trace.exists())
 
     def test_no_success_if_sync_or_protocol_fails(self):
         self.env["FAIL"] = "sync"

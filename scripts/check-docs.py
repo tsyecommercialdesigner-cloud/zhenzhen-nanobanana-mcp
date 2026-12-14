@@ -75,8 +75,11 @@ for required in (
 ):
     assert required in text, required
 upgrade = (root / "scripts/upgrade-from-github.ps1").read_text(encoding="utf-8")
-defaults = dict(re.findall(r"\$(Tag|ExpectedCommit) = '([^']+)'", upgrade))
-assert f"UPGRADE_OK {defaults['Tag']} {defaults['ExpectedCommit']}" in text
+version = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+assert f"$Tag = 'v{version}'" in upgrade
+assert f"UPGRADE_OK v{version} " in text
+assert "$target -cne $evidence.Commit" in upgrade
+assert "$evidence.Commit -cne $ExpectedCommit" in upgrade
 # README was rewritten by explicit user request; its quickstart must agree with the manual.
 readme = (root / "README.md").read_text(encoding="utf-8")
 for required in (

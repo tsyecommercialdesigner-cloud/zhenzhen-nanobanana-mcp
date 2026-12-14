@@ -1,6 +1,6 @@
 # zhenzhen-nanobanana-mcp
 
-v0.4.0 面向家居日用电商，保留 **21 Tools、9 Resources、6 Prompts** 及同步/异步出图。新增 Nano-Banana-3 四个型号。省略 `model` 时默认使用 `gemini-nano-banana-3`，按显式分辨率选择基础版、2k、4k 或 8k。功能见[设计工作流](docs/ECOMMERCE-DESIGN.md)、[竞品复刻](docs/REFERENCE-REPLICA-UPGRADE.md)、[同款整套模板](docs/PRODUCT-SUITE.md)和[队列可靠性](docs/QUEUE-RELIABILITY.md)。
+v0.4.1 面向家居日用电商，保留 **21 Tools、9 Resources、6 Prompts** 及同步/异步出图。新增 Windows 覆盖升级与回滚，沿用 Nano-Banana-3 四个型号。省略 `model` 时默认使用 `gemini-nano-banana-3`，按显式分辨率选择基础版、2k、4k 或 8k。功能见[设计工作流](docs/ECOMMERCE-DESIGN.md)、[竞品复刻](docs/REFERENCE-REPLICA-UPGRADE.md)、[同款整套模板](docs/PRODUCT-SUITE.md)和[队列可靠性](docs/QUEUE-RELIABILITY.md)。
 
 [v0.4.0](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.0) 已于 2026-12-14 正式发布。已安装的服务需按[手册](MANUAL.md)升级并重启 Host。
 
@@ -10,26 +10,27 @@ v0.4.0 面向家居日用电商，保留 **21 Tools、9 Resources、6 Prompts** 
 
 ## 安装版本与环境
 
-安装版本为 v0.4.0，默认目录 `D:\MCP\zhenzhen-nanobanana-mcp`。标签提交为 `275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693`，已通过 [Windows CI](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49238132790)。可通过 [release-eligibility.json](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/download/v0.4.0/release-eligibility.json) 核验。
+以下示例面向 v0.4.1，发布后执行，默认目录 `D:\MCP\zhenzhen-nanobanana-mcp`。上一版 v0.4.0 标签提交为 `275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693`，已通过 [Windows CI](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49238132790)。可通过 [release-eligibility.json](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/download/v0.4.0/release-eligibility.json) 核验。
 
 需要 Windows x64、Git、PowerShell 7、uv（已验证 `0.12.9`）。项目精确使用 Python `3.12.14`，由 uv 按锁定声明准备；FastMCP `4.1.2`、MCP SDK `2.3.0`。首次安装需访问 GitHub、Python 下载源和 PyPI；绘图及图片下载另需业务网络。Linux/macOS/WSL 尚未完成安装验收。
 
 ## 快速安装与配置
 
-在 **PowerShell 7** 执行以下首次安装步骤。只创建父目录，clone 自动创建项目目录；已有 Git 安装见[升级与回滚](MANUAL.md#已有git安装的升级与回滚)。使用维护源码中的 `upgrade-from-github.ps1 -Overwrite` 可在本地备份已跟踪改动后覆盖升级，保留 `.env` 与任务数据。旧标签未内置此脚本。
+在 **PowerShell 7** 执行以下首次安装步骤。只创建父目录，clone 自动创建项目目录；已有 Git 安装见[升级与回滚](MANUAL.md#已有git安装的升级与回滚)。使用维护源码中的 `upgrade-from-github.ps1 -Overwrite` 可在本地备份已跟踪改动后覆盖升级，保留 `.env` 与任务数据。该脚本随 v0.4.1 提供，须待对应 Release 正式公开后使用。
 
 ```powershell
+& {
 $ErrorActionPreference = 'Stop'
 $ProjectDir = 'D:\MCP\zhenzhen-nanobanana-mcp'
 if (Test-Path -LiteralPath $ProjectDir) { throw '目录已存在，请按手册更新，不能覆盖。' }
 New-Item -ItemType Directory -Path (Split-Path -Parent $ProjectDir) -Force | Out-Null
-git clone --branch v0.4.0 --single-branch 'https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp.git' $ProjectDir
+git clone --branch v0.4.1 --single-branch 'https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp.git' $ProjectDir
 if ($LASTEXITCODE -ne 0) { throw '仓库获取失败。' }
-$Evidence = & (Join-Path $ProjectDir 'scripts\install-from-github.ps1') -Tag v0.4.0 -VerifyOnly
-$ExpectedCommit = '275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693'
-if ($Evidence.Commit -cne $ExpectedCommit) { throw '发布资格记录与 v0.4.0 提交不一致。' }
+$Evidence = & (Join-Path $ProjectDir 'scripts\install-from-github.ps1') -Tag v0.4.1 -VerifyOnly
+$ExpectedCommit = $Evidence.Commit
+if ($ExpectedCommit -cnotmatch '^[0-9a-f]{40}$') { throw '发布资格记录与 v0.4.1 提交不一致。' }
 $ActualCommit = git -C $ProjectDir rev-parse HEAD
-if ($LASTEXITCODE -ne 0 -or $ActualCommit -cne $ExpectedCommit -or $Evidence.Tag -cne 'v0.4.0') { throw '正式发布记录不匹配。' }
+if ($LASTEXITCODE -ne 0 -or $ActualCommit -cne $ExpectedCommit -or $Evidence.Tag -cne 'v0.4.1') { throw '正式发布记录不匹配。' }
 uv --directory $ProjectDir sync --locked --no-dev
 if ($LASTEXITCODE -ne 0) { throw '运行依赖安装失败。' }
 pwsh -NoProfile -File (Join-Path $ProjectDir 'scripts\smoke-test.ps1')
@@ -39,6 +40,7 @@ if (!(Test-Path -LiteralPath $EnvPath)) {
   [IO.File]::Copy((Join-Path $ProjectDir '.env.example'), $EnvPath, $false)
 }
 Start-Process -FilePath 'notepad.exe' -ArgumentList ('"{0}"' -f $EnvPath) -ErrorAction Stop
+}
 ```
 
 在编辑器中填写 `ZHENZHEN_NANOBANANA_API_KEY=`，保存为 UTF-8；使用原始密钥，不加 `Bearer `，不写入共享命令或 Host 模板。仅当字段缺失时按 **项目 `.env` → 进程环境 → Windows 当前用户环境** 回退；空值、非法值、重复或解析错误会阻止启动。已有 `.env` 和业务数据在升级时保留。完整发布记录核验、权限和回滚步骤见[手册](MANUAL.md)。

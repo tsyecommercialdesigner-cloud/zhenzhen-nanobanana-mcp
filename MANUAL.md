@@ -1,6 +1,6 @@
 # zhenzhen-nanobanana-mcp 交付与使用手册
 
-本手册面向 v0.4.0：21 Tools、9 Resources、6 Prompts，包含同步/异步出图、[设计研讨与确认](docs/ECOMMERCE-DESIGN.md)、[共享规范竞品复刻](docs/REFERENCE-REPLICA-UPGRADE.md)、[同款整套提示词](docs/PRODUCT-SUITE.md)及[20项/5并发可靠队列](docs/QUEUE-RELIABILITY.md)。安装前核对正式 Release 和 `release-eligibility.json`。
+本手册面向 [v0.4.1](docs/RELEASE-0.4.1.md)，提供 21 Tools、9 Resources、6 Prompts，包含同步/异步出图、[设计研讨与确认](docs/ECOMMERCE-DESIGN.md)、[共享规范竞品复刻](docs/REFERENCE-REPLICA-UPGRADE.md)、[同款整套提示词](docs/PRODUCT-SUITE.md)及[20项/5并发可靠队列](docs/QUEUE-RELIABILITY.md)。安装前核对正式 Release 和 `release-eligibility.json`。
 
 本次发布不会自动更新已安装的服务或修改 Host 配置。原最小DSH profile看图未通过的历史说明保留；独立CLI补齐附件与视觉模型路由后已通过[Agent实际看图](docs/DSH-VISION-HOST-VALIDATION.md)，Desktop GUI与现用完整profile仍未验收。历史[16图验收](specs/010-live-ecommerce-validation/verification.md)为7图Agent通过、9图需修订，不自动重画或等同全部可上架。安装概览见[README](README.md)，发布边界见[v0.4.0说明](docs/RELEASE-0.4.0.md)。
 
@@ -14,9 +14,9 @@
 |---|---|
 | 项目目录、发行包、服务标识 | `zhenzhen-nanobanana-mcp`（23 字符） |
 | Python 模块 | `zhenzhen_nanobanana_mcp` |
-| 安装目标版本 | [v0.4.0 正式版](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.0)，2026-12-14 15:57:22（北京时间）公开，Release ID `481273384` |
-| 标签提交 | [`275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693`](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/commit/275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693) |
-| 构建与发布 | [main Windows CI #49238132790](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49238132790) 的 11 个阶段、177 项测试通过。[Release #49238779150](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49238779150) 已复验并生成草稿，附件核对后正式公开 |
+| 上一正式版 | [v0.4.0 正式版](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.0)，2026-12-14 15:57:22（北京时间）公开，Release ID `481273384` |
+| 上一版标签提交 | [`275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693`](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/commit/275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693) |
+| 上一版构建与发布 | [main Windows CI #49238132790](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49238132790) 的 11 个阶段、177 项测试通过。[Release #49238779150](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49238779150) 已复验并生成草稿，附件核对后正式公开 |
 | 运行环境 | Windows x64，PowerShell 7，Git；Python 精确 `3.12.14`，已验证 uv `0.12.9` |
 | 框架与 SDK | FastMCP `4.1.2`、MCP SDK `2.3.0`，以项目锁文件为准 |
 | 已验收协议 | `2026-07-28` 请求级元数据模式、兼容 `2025-11-25` 初始化握手模式 |
@@ -51,16 +51,17 @@
 
 ## 2. 项目初始化
 
-以下安装示例使用已正式公开的 v0.4.0，包含 21 个工具。安装器核对正式Release、完整提交和CI，继续拒绝草稿、预发布或资格记录不匹配的版本；仅有标签不等于满足安装资格。
+以下安装示例面向 v0.4.1，须待正式发布后执行，包含 21 个工具。安装器核对正式Release、完整提交和CI，继续拒绝草稿、预发布或资格记录不匹配的版本；仅有标签不等于满足安装资格。
 
 ### 首次安装
 
-先核对[正式 Release](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.0)及其 `release-eligibility.json` 的标签、完整提交和 CI。下面在 PowerShell 7 运行：只创建父目录，由 clone 创建同名项目目录；目录已存在时改用第 5 节，不能覆盖。
+先核对[正式 Release](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.1)及其 `release-eligibility.json` 的标签、完整提交和 CI。下面在 PowerShell 7 运行：只创建父目录，由 clone 创建同名项目目录；目录已存在时改用第 5 节，不能覆盖。
 
 ```powershell
+& {
 $ErrorActionPreference = 'Stop'
 $ProjectDir = 'D:\MCP\zhenzhen-nanobanana-mcp'
-$ReleaseTag = 'v0.4.0'
+$ReleaseTag = 'v0.4.1'
 if (Test-Path -LiteralPath $ProjectDir) { throw '目录已存在，请使用升级或迁移流程。' }
 New-Item -ItemType Directory -Path (Split-Path -Parent $ProjectDir) -Force | Out-Null
 git clone --branch $ReleaseTag --single-branch 'https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp.git' $ProjectDir
@@ -68,16 +69,17 @@ if ($LASTEXITCODE -ne 0) { throw '仓库获取失败。' }
 $ActualCommit = git -C $ProjectDir rev-parse HEAD
 if ($LASTEXITCODE -ne 0) { throw '无法读取标签提交，停止安装。' }
 $Evidence = & (Join-Path $ProjectDir 'scripts\install-from-github.ps1') -Tag $ReleaseTag -VerifyOnly
-$ExpectedCommit = '275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693'
-if ($Evidence.Commit -cne $ExpectedCommit) { throw '发布资格记录与 v0.4.0 提交不一致。' }
+$ExpectedCommit = $Evidence.Commit
+if ($ExpectedCommit -cnotmatch '^[0-9a-f]{40}$') { throw '发布资格记录与 v0.4.1 提交不一致。' }
 if ($ActualCommit -cne $ExpectedCommit -or $Evidence.Tag -cne $ReleaseTag) { throw '发布记录不匹配。' }
 uv --directory $ProjectDir sync --locked --no-dev
 if ($LASTEXITCODE -ne 0) { throw '运行依赖安装失败。' }
 pwsh -NoProfile -File (Join-Path $ProjectDir 'scripts\smoke-test.ps1')
 if ($LASTEXITCODE -ne 0) { throw '隔离协议检查失败。' }
+}
 ```
 
-`-VerifyOnly` 只读取正式 Release、验收附件和对应 main CI，核对 `quality` 成功，不安装、不写凭据；缺少记录、GitHub 限流或网络失败时停止，不回退 main。已有可信开发 checkout 的维护者也可使用其中的 `scripts/install-from-github.ps1 -Tag v0.4.0 -InstallRoot 'D:\MCP'` 完成同等检查和安装，不能在尚未取得源码时执行不存在的相对脚本。
+`-VerifyOnly` 只读取正式 Release、验收附件和对应 main CI，核对 `quality` 成功，不安装、不写凭据；缺少记录、GitHub 限流或网络失败时停止，不回退 main。已有可信开发 checkout 的维护者也可使用其中的 `scripts/install-from-github.ps1 -Tag v0.4.1 -InstallRoot 'D:\MCP'` 完成同等检查和安装，不能在尚未取得源码时执行不存在的相对脚本。
 
 detached HEAD 是固定发布标签安装的正常状态。依赖落在项目独立 `.venv`；`uv sync --locked --no-dev` 会准备运行环境，不删除锁、不用全局 pip、不重新 `uv init`。日常启动使用 `--no-sync`，不安装、构建或升级依赖。没有额外 Node 构建或必选 extra。
 
@@ -110,7 +112,7 @@ if ($LASTEXITCODE -ne 0) { throw 'MCP 协议检查失败，请查看 stderr。' 
 
 脚本使用该安装的 `.venv`，在临时目录准备无真实权限的假凭据，从无关 cwd 启动真实 stdio 子进程；不读取成员 `.env`，不提交有效绘图请求。每请求/启动限时 30 秒，成功返回 JSON `status: passed`、退出 0；失败非零并在 stderr 提供诊断。测试空密钥实例预期退出 2，stdout 无额外输出。
 
-覆盖两种已声明协议、v0.4.0的21 Tools/6 Prompts/9 Resources、免费计划/查询、输入错误及配置失败。协议成功不等于当前 Host 已加载真实配置，更不证明真实绘图或所有模型可用。配置客户端后，在该 Host 中调用 `list_models`，核对模型、密钥状态、输出目录及sync_generation=true，再做免费计划/历史查询；没有出图授权时停在这里。
+覆盖两种已声明协议、v0.4.1的21 Tools/6 Prompts/9 Resources、免费计划/查询、输入错误及配置失败。协议成功不等于当前 Host 已加载真实配置，更不证明真实绘图或所有模型可用。配置客户端后，在该 Host 中调用 `list_models`，核对模型、密钥状态、输出目录及sync_generation=true，再做免费计划/历史查询；没有出图授权时停在这里。
 
 | 证据类别 | 已有结果与边界 |
 |---|---|
@@ -357,7 +359,7 @@ foreach ($PatchFile in $PatchFiles) {
 ```
 <!-- end-template -->
 
-保存后分别在原生 DSH、App、Multica 中按实际版本重新加载所选 profile 或重启对应 DSH 运行实例；不凭空指定尚未核实的 GUI 按钮。检查补丁加载日志、v0.4.0的21个工具发现，以及工具权限预设：先允许免费计划/查询，generate_images与submit_image_tasks的收费提交权限由使用者决定。App 或 Multica 可能由宿主管理运行时，不假定全局 `dsh.exe` 与其内置运行时版本相同。
+保存后分别在原生 DSH、App、Multica 中按实际版本重新加载所选 profile 或重启对应 DSH 运行实例；不凭空指定尚未核实的 GUI 按钮。检查补丁加载日志、v0.4.1的21个工具发现，以及工具权限预设：先允许免费计划/查询，generate_images与submit_image_tasks的收费提交权限由使用者决定。App 或 Multica 可能由宿主管理运行时，不假定全局 `dsh.exe` 与其内置运行时版本相同。
 
 新版源码已通过独立DSH CLI的21工具发现与免费调用，补齐附件/视觉路由后Agent实际看图也通过，详见docs/DSH-VISION-HOST-VALIDATION.md。原最小profile看图未通过的历史结论保留；三种完整profile、Multica、Desktop GUI与Host Prompt/Resource桥接仍未因此视为通过。工具发现不代表绘图业务验收。
 
@@ -410,10 +412,10 @@ pwsh -NoProfile -File '.\upgrade-from-github.ps1' -Overwrite
 pwsh -NoProfile -File '.\upgrade-from-github.ps1'
 ```
 
-- 两种方式都默认升级到第 1 节的 v0.4.0。自定义安装位置时追加 `-ProjectDir '安装目录的绝对路径'`。脚本核对 origin、正式 Release、必需 CI、标签和完整提交。以后换版本须同时指定 `-Tag` 与对应的 `-ExpectedCommit`。
+- 两种方式都默认以 v0.4.1 为目标，正式发布前请勿执行。自定义安装位置时追加 `-ProjectDir '安装目录的绝对路径'`。脚本核对 origin、正式 Release、必需 CI、标签和资格记录中的完整提交。指定其他版本时同时提供 `-Tag` 和 `-ExpectedCommit`，额外核对已知提交。
 - 覆盖模式发现已跟踪改动时先用本地 `git stash push` 保存暂存区和工作区改动，打印原提交及本次备份完整 ID。**保存输出的回滚参数**。改动保留在该安装的本地 Git 仓库中，升级后不自动套用到新版。不要清空 stash 或删除仓库。私有数据需单独备份。
 - 未跟踪文件和忽略文件不加入备份。没有冲突的文档留在原处。`git switch --detach --no-overwrite-ignore` 遇到文件冲突会停止。若仍在原提交且已跟踪区干净，脚本会尝试还原本次改动，备份仍保留。保留 `.env`、NTFS ACL、`outputs`、图片及 SQLite 账本，不执行全目录清理。
-- 切换后核对 HEAD，再执行 `uv sync --locked --no-dev` 和 `scripts\smoke-test.ps1`，最后复核 HEAD。**只在命令退出码为 0 且末行显示 `UPGRADE_OK v0.4.0 275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693` 后重启 Host**。单独看到 `passed` 只能说明协议检查通过。重启后用 `list_models` 核对默认模型及 11 个型号。
+- 切换后核对 HEAD，再执行 `uv sync --locked --no-dev` 和 `scripts\smoke-test.ps1`，最后复核 HEAD。**只在命令退出码为 0 且末行显示 `UPGRADE_OK v0.4.1 <资格记录中的完整提交>` 后重启 Host**。单独看到 `passed` 只能说明协议检查通过。重启后用 `list_models` 核对默认模型及 11 个型号。
 
 **回滚。** 版本切换后安装或协议失败，继续停用 Host，先核对当前提交。若已切到新提交，从同一脚本文件夹执行下面的命令，将占位符替换为升级输出中的完整 ID。没有本次改动备份时，去掉 `-Backup` 及其值。自定义目录沿用原 `-ProjectDir`。
 
@@ -434,7 +436,7 @@ pwsh -NoProfile -File '.\upgrade-from-github.ps1' -RollbackCommit '<原提交的
 | 来源/内容 | 用途 |
 |---|---|
 | [GitHub仓库](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp) | 默认成员来源；`src/`、元数据/锁/运行时、LICENSE、安全模板、scripts、测试、规范及手册随clone取得 |
-| [v0.4.0 正式版](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.0) | 4 个发布附件，包含资格记录、校验清单、wheel 和源码包。安装命令使用同一标签 |
+| [v0.4.0 正式版](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.0) | 4 个发布附件，包含资格记录、校验清单、wheel 和源码包。历史核对结果见下文 |
 | `.github/workflows/ci.yml` | dev push、PR及默认分支push的Windows quality检查，Python3.12.14、uv0.12.9 |
 | `.github/workflows/release.yml` | 默认分支手动发起，要求同SHA CI成功并重新验收，通过release环境批准后发tag及草稿Release，核对并另获授权后人工公开；不部署远程服务 |
 | `scripts/check.py` | 本地与CI统一格式、lint、类型、测试/覆盖率、文档、契约、秘密/依赖、构建、协议及独立运行安装检查 |
@@ -455,11 +457,11 @@ pwsh -NoProfile -File '.\upgrade-from-github.ps1' -RollbackCommit '<原提交的
 
 ### 可选ZIP（仅按明确需要）
 
-仅保留旧成员明确需要时的补充分发：`pwsh -NoProfile -File './scripts/package-user.ps1'`，白名单`user-files.json`，当前版本元数据对应输出`output/zhenzhen-nanobanana-mcp-0.4.0-user.zip`（本轮不生成或发布）；已有包拒绝覆盖，可显式指定`-DestinationDirectory`。ZIP只有一个`zhenzhen-nanobanana-mcp/`顶层目录，解压到父目录即可。它不携带.env/依赖环境/开发资料/业务图片，也不能代替GitHub CI与正式版本。完整可选验收仍由`verify-delivery.py`执行，本次不额外发布成员ZIP。
+仅保留旧成员明确需要时的补充分发：`pwsh -NoProfile -File './scripts/package-user.ps1'`，白名单`user-files.json`，当前版本元数据对应输出`output/zhenzhen-nanobanana-mcp-0.4.1-user.zip`（本轮不生成或发布）；已有包拒绝覆盖，可显式指定`-DestinationDirectory`。ZIP只有一个`zhenzhen-nanobanana-mcp/`顶层目录，解压到父目录即可。它不携带.env/依赖环境/开发资料/业务图片，也不能代替GitHub CI与正式版本。完整可选验收仍由`verify-delivery.py`执行，本次不额外发布成员ZIP。
 
 ## 7. 资源清单
 
-v0.4.0提供21 Tools、6 Prompts、9 Resources，无资源模板；契约从注册信息导出至 `specs/003-async-image-tasks/contracts/mcp.json`。同步/异步共用持久队列，设计确认与收费授权分开，历史批次查询保留；升级后须让Host重新发现工具。v0.2.2旧安装保持8工具，不能用旧安装验证新版发现结果。
+v0.4.1提供21 Tools、6 Prompts、9 Resources，无资源模板；契约从注册信息导出至 `specs/003-async-image-tasks/contracts/mcp.json`。同步/异步共用持久队列，设计确认与收费授权分开，历史批次查询保留；升级后须让Host重新发现工具。v0.2.2旧安装保持8工具，不能用旧安装验证新版发现结果。
 
 | Tool | 输入 | 输出/副作用 |
 |---|---|---|
@@ -493,7 +495,7 @@ v0.4.0提供21 Tools、6 Prompts、9 Resources，无资源模板；契约从注�
 |---|---|---|
 | `task_id` | string，必填 | 在 checkpointer + thread_id 下唯一 |
 | `prompt` | string，必填 | 1–8000 字符非空完整提示词 |
-| `model` | `gemini-nano-banana-3`（v0.4.0） | v0.3.1 默认使用 `gemini-nano-banana-2.1` |
+| `model` | `gemini-nano-banana-3`（v0.4.1） | v0.3.1 默认使用 `gemini-nano-banana-2.1` |
 | `api_format` | `auto` | `auto`、`dalle`、`chat`、`gemini` |
 | `endpoint` | `auto` | `auto`、`generations`、`edits`；后两项仅适用于 dalle |
 | `aspect_ratio` | `1:1` | 4:3、3:4、16:9、9:16、2:3、3:2、1:1、4:5、5:4、21:9 |
@@ -507,7 +509,7 @@ v0.4.0提供21 Tools、6 Prompts、9 Resources，无资源模板；契约从注�
 | `gemini-nano-banana-2.1`、`gemini-nano-banana-2.1-2k`、`gemini-nano-banana-2.1-4k` | dalle、gemini、chat | 仅 generations | dalle / generations，参考图通过 image 数组传入 |
 | `gemini-nano-banana-3`、`gemini-nano-banana-3-2k`、`gemini-nano-banana-3-4k`、`gemini-nano-banana-3-8k` | dalle、gemini、chat | 仅 generations | dalle / generations，参考图通过 image 数组传入 |
 
-v0.4.0 共 11 个型号。同步出图、异步提交和电商设计（含商品套图、竞品复刻）省略 `model` 时，均选择 `gemini-nano-banana-3` 系列。显式指定其他型号时，按所选家族执行。v0.3.1 仍提供原有 7 个型号。免费调用 `list_models` 可查看当前安装的 `default_model`。
+v0.4.1 共 11 个型号。同步出图、异步提交和电商设计（含商品套图、竞品复刻）省略 `model` 时，均选择 `gemini-nano-banana-3` 系列。显式指定其他型号时，按所选家族执行。v0.3.1 仍提供原有 7 个型号。免费调用 `list_models` 可查看当前安装的 `default_model`。
 
 升级前的任务请用原身份查询。若需重放曾省略 `model` 的 v0.3.1 请求，请显式传入当时的默认值 `gemini-nano-banana-2.1` 并保持其他参数一致。改用新默认值会触发同身份参数冲突。
 
@@ -637,7 +639,7 @@ Resources：`nanobanana://reference-replication`、`nanobanana://templates/produ
 }
 ```
 
-提交只做参数、接口矩阵、容量及幂等检查，SQLite 落盘后返回，参考图读取/下载在后台发生。第一项自动走 nano-banana-pro Edits，第二项省略 `model`，按 2048px 长边选择 2k 档。v0.4.0 使用 `gemini-nano-banana-3-2k`，v0.3.1 使用 `gemini-nano-banana-2.1-2k`，两者均走 Generations。Agent 不需要等待全部图像生成，可以继续其他工作，之后 get_image_tasks：
+提交只做参数、接口矩阵、容量及幂等检查，SQLite 落盘后返回，参考图读取/下载在后台发生。第一项自动走 nano-banana-pro Edits，第二项省略 `model`，按 2048px 长边选择 2k 档。v0.4.1 使用 `gemini-nano-banana-3-2k`，v0.3.1 使用 `gemini-nano-banana-2.1-2k`，两者均走 Generations。Agent 不需要等待全部图像生成，可以继续其他工作，之后 get_image_tasks：
 
 ```json
 {
@@ -682,7 +684,7 @@ MCP 服务进程必须保持运行。正常退出保留queued，尚未发送的p
 | Python/锁或模块缺失 | 核对完整源码、3.12.14、pyproject.toml 与 uv.lock，再 uv sync --locked --no-dev，不删锁/升级依赖 |
 | .env 空、错误或权限不足 | 检查实际项目根 UTF-8 文件；空值、重复和非法值不能回退，运行账号需有读取权限 |
 | 修改后仍旧行为 | 重启实际 MCP 并重新发现工具，list_models 应有 async_tasks、sync_generation=true和capabilities；仅改开发目录不会更新 D:/MCP 副本 |
-| generate_images / wait_image_tasks 不存在 | 核对实际安装已切换正式v0.4.0并与release-eligibility.json的完整SHA一致，完成锁定安装后重启Host刷新21工具；旧v0.2.1为6工具异步版。历史request_id继续用get_batch_result，不能使用旧同步签名 |
+| generate_images / wait_image_tasks 不存在 | 核对实际安装已切换正式v0.4.1并与release-eligibility.json的完整SHA一致，完成锁定安装后重启Host刷新21工具；旧v0.2.1为6工具异步版。历史request_id继续用get_batch_result，不能使用旧同步签名 |
 | 提交成功却没有图片 | queued/preparing/running 表示已登记，之后查询任务；failed/unknown 查看 error，勿自动换编号 |
 | 不支持所选格式/端点 | 按第 7 节矩阵或 list_models 选择；flash-lite 不支持 dalle，pro 仅 dalle，gemini-nano 不支持 edits |
 | 三元组冲突 | 同键已绑定其他参数，本次无新增；查询旧任务，只有明确的新收费业务才用新编号 |

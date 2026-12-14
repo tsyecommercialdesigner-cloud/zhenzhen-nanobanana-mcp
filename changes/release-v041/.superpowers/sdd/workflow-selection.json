@@ -1,0 +1,13 @@
+{
+  "schema_version": 3,
+  "status": "ready",
+  "selection": {
+    "authorization_id": "601ced44-1f1b-435c-96fd-4a950ed7543e",
+    "mode": "quick",
+    "source": "direct-request",
+    "scope_confirmation": "为已合并的覆盖升级功能准备 v0.4.1。更新版本和锁，默认校验正式发布资格与标签提交，保留显式 SHA 比对，验证后经 PR、CI 和受控发布，独立安装和手册实测回填另记。",
+    "verification_strategy": "bounded",
+    "confirmed_at": "2026-12-14T08:41:39.099Z"
+  },
+  "hash": "sha256:8fd67655db379bacef744194bb1b64ca4d197036b3440494e3d965b84103942d"
+}
