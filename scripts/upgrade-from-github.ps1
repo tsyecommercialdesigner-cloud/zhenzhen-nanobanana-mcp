@@ -4,10 +4,10 @@ param(
   [string]$ProjectDir = 'D:\MCP\zhenzhen-nanobanana-mcp',
   [Parameter(ParameterSetName = 'Upgrade')]
   [ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+$')]
-  [string]$Tag = 'v0.4.0',
+  [string]$Tag = 'v0.4.1',
   [Parameter(ParameterSetName = 'Upgrade')]
   [ValidatePattern('^[0-9a-f]{40}$')]
-  [string]$ExpectedCommit = '275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693',
+  [string]$ExpectedCommit,
   [Parameter(ParameterSetName = 'Upgrade')]
   [switch]$Overwrite,
   [Parameter(ParameterSetName = 'Rollback', Mandatory)]
@@ -61,10 +61,13 @@ if ($RollbackCommit) {
   }
 } else {
   $evidence = & (Join-Path $PSScriptRoot 'install-from-github.ps1') -Tag $Tag -VerifyOnly
-  if ($evidence.Tag -cne $Tag -or $evidence.Commit -cne $ExpectedCommit) { throw '发布资格与目标标签或提交不符。' }
+  if ($evidence.Tag -cne $Tag -or $evidence.Commit -cnotmatch '^[0-9a-f]{40}$' -or
+      ($ExpectedCommit -and $evidence.Commit -cne $ExpectedCommit)) {
+    throw '发布资格与目标标签或提交不符。'
+  }
   Invoke-ProjectGit fetch origin tag $Tag
   $target = Invoke-ProjectGit rev-parse "refs/tags/$Tag^{commit}"
-  if ($target -cne $ExpectedCommit) { throw '标签提交与发布记录不匹配。' }
+  if ($target -cne $evidence.Commit) { throw '标签提交与发布记录不匹配。' }
 }
 
 # Neither release nor index may turn local secrets or task data into managed files.
