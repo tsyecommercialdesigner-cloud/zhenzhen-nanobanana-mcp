@@ -394,45 +394,34 @@ uv --directory 'D:\MCP\zhenzhen-nanobanana-mcp' run --no-sync python -m zhenzhen
 
 ### 已有Git安装的升级与回滚
 
-先在 Host 停用该 MCP 并等待当前业务结束，记录当前 SHA；收费任务失败/中断先按原三元组查询，旧批次按 request_id 查询，不因升级重发。停止所有使用同一输出目录的服务后备份，再执行版本切换。下方以正式标签 v0.4.0 为目标；脚本检查发布记录/CI，并对本地改动或冲突停止。保留 .env、NTFS ACL、outputs 及 SQLite 账本；备份放私有目录，不进入 Git。锁定安装不会覆盖 .env。
+先让当前任务结束，停用所有共享此输出目录的 MCP 进程，另行备份私有数据。收费任务状态不明时先按原三元组查询，旧批次按 `request_id` 查询，不因升级重发。此处适用于已有 Git 安装，默认路径为 `D:\MCP\zhenzhen-nanobanana-mcp`。
+
+**准备升级脚本。** v0.3.1 和 v0.4.0 标签都不包含新升级脚本。请从提供本手册的同一份可信维护源码中取得 [upgrade-from-github.ps1](scripts/upgrade-from-github.ps1) 和 [install-from-github.ps1](scripts/install-from-github.ps1)，将两个脚本保存在现用安装目录以外的同一文件夹。也可以直接使用该维护源码的 `scripts` 目录。保留这两个文件供回滚使用。在该文件夹打开 PowerShell 7，每次只运行下列一种命令。
+
+**覆盖升级。** 希望以正式版替换已跟踪文件的本地改动时，运行以下一条命令。
 
 ```powershell
-$ErrorActionPreference = 'Stop'
-$ProjectDir = 'D:\MCP\zhenzhen-nanobanana-mcp'
-$ExpectedOrigin = 'https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp.git'
-$Origin = git -C $ProjectDir remote get-url origin
-if ($LASTEXITCODE -ne 0 -or $Origin -cne $ExpectedOrigin) { throw 'origin不匹配，先核对仓库来源。' }
-$Changes = git -C $ProjectDir status --porcelain
-if ($LASTEXITCODE -ne 0 -or $Changes) { throw 'Git工作区有改动或无法读取，先保留并处理。' }
-$PreviousCommit = git -C $ProjectDir rev-parse HEAD
-if ($LASTEXITCODE -ne 0) { throw '无法记录更新前版本。' }
-Write-Host "回滚用提交：$PreviousCommit"
-$TargetTag = 'v0.4.0'
-$Evidence = & (Join-Path $ProjectDir 'scripts\install-from-github.ps1') -Tag $TargetTag -VerifyOnly
-$ExpectedCommit = '275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693'
-if ($Evidence.Commit -cne $ExpectedCommit) { throw '发布资格记录与 v0.4.0 提交不一致。' }
-git -C $ProjectDir fetch origin tag $TargetTag
-if ($LASTEXITCODE -ne 0) { throw '目标标签获取失败。' }
-$FetchedCommit = git -C $ProjectDir rev-parse "refs/tags/$TargetTag^{commit}"
-if ($LASTEXITCODE -ne 0 -or $FetchedCommit -cne $ExpectedCommit) { throw '标签指向不匹配。' }
-git -C $ProjectDir switch --detach --no-overwrite-ignore "refs/tags/$TargetTag"
-if ($LASTEXITCODE -ne 0) { throw '版本切换失败；保留现状。' }
-uv --directory $ProjectDir sync --locked --no-dev
-if ($LASTEXITCODE -ne 0) { throw '安装失败，不启动服务；按记录的SHA回滚。' }
-pwsh -NoProfile -File (Join-Path $ProjectDir 'scripts\smoke-test.ps1')
-if ($LASTEXITCODE -ne 0) { throw '协议复验失败，不启用服务。' }
+pwsh -NoProfile -File '.\upgrade-from-github.ps1' -Overwrite
 ```
 
-验证成功再启用Host。若失败，在无源码冲突的同一终端执行下方回滚；新终端先把`$PreviousCommit`设置为先前记录的完整SHA，不能猜测。不要`reset --hard`或`clean -fdx`，不要删除整个环境；源码有改动先保留处理。
+**常规升级。** 需要在已跟踪文件有改动时停止，省略 `-Overwrite`。
 
 ```powershell
-git -C $ProjectDir switch --detach --no-overwrite-ignore $PreviousCommit
-if ($LASTEXITCODE -ne 0) { throw '回滚代码失败。' }
-uv --directory $ProjectDir sync --locked --no-dev
-if ($LASTEXITCODE -ne 0) { throw '回滚依赖失败。' }
-pwsh -NoProfile -File (Join-Path $ProjectDir 'scripts\smoke-test.ps1')
-if ($LASTEXITCODE -ne 0) { throw '回滚协议复验失败。' }
+pwsh -NoProfile -File '.\upgrade-from-github.ps1'
 ```
+
+- 两种方式都默认升级到第 1 节的 v0.4.0。自定义安装位置时追加 `-ProjectDir '安装目录的绝对路径'`。脚本核对 origin、正式 Release、必需 CI、标签和完整提交。以后换版本须同时指定 `-Tag` 与对应的 `-ExpectedCommit`。
+- 覆盖模式发现已跟踪改动时先用本地 `git stash push` 保存暂存区和工作区改动，打印原提交及本次备份完整 ID。**保存输出的回滚参数**。改动保留在该安装的本地 Git 仓库中，升级后不自动套用到新版。不要清空 stash 或删除仓库。私有数据需单独备份。
+- 未跟踪文件和忽略文件不加入备份。没有冲突的文档留在原处。`git switch --detach --no-overwrite-ignore` 遇到文件冲突会停止。若仍在原提交且已跟踪区干净，脚本会尝试还原本次改动，备份仍保留。保留 `.env`、NTFS ACL、`outputs`、图片及 SQLite 账本，不执行全目录清理。
+- 切换后核对 HEAD，再执行 `uv sync --locked --no-dev` 和 `scripts\smoke-test.ps1`，最后复核 HEAD。**只在命令退出码为 0 且末行显示 `UPGRADE_OK v0.4.0 275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693` 后重启 Host**。单独看到 `passed` 只能说明协议检查通过。重启后用 `list_models` 核对默认模型及 11 个型号。
+
+**回滚。** 版本切换后安装或协议失败，继续停用 Host，先核对当前提交。若已切到新提交，从同一脚本文件夹执行下面的命令，将占位符替换为升级输出中的完整 ID。没有本次改动备份时，去掉 `-Backup` 及其值。自定义目录沿用原 `-ProjectDir`。
+
+```powershell
+pwsh -NoProfile -File '.\upgrade-from-github.ps1' -RollbackCommit '<原提交的40位SHA>' -Backup '<本次备份的40位SHA>'
+```
+
+回滚会检查备份所属提交，切回原提交，用 `git stash apply --index` 恢复原改动并保留备份，再锁定安装和复验。出现 `ROLLBACK_OK` 后才能启用旧版本。若已恢复到原提交和原改动，无需重复应用备份。遇到冲突先保留现场，不要用 `reset --hard` 或 `clean -fdx`。
 
 0.2.0 保留原 batches.sqlite3，另建 tasks.sqlite3。回滚到 0.1 不会执行或查询新任务；回滚前处理/取消未发出的新任务并保留新账本，之后重新升级可能继续其中 queued 项。不要删除账本来绕过幂等；未来有数据迁移时按发布说明的兼容范围回滚。
 
@@ -689,7 +678,7 @@ MCP 服务进程必须保持运行。正常退出保留queued，尚未发送的p
 | uv 缓存拒绝访问 | 使用当前账号可写缓存，如 uv --cache-dir "$env:LOCALAPPDATA/nanobanana-uv-cache" sync --locked --no-dev；不删除开发 .venv |
 | 无 Release、无 release-eligibility.json 或 SHA/CI 不匹配 | 停止安装，按第 2 节核对正式发布，不回退初始 main 或忽略检查 |
 | GitHub 403/404、clone 失败 | 核对仓库、可见性、Git 认证与 API 限流，令牌不写入 URL/日志 |
-| 本地改动阻止升级 | 保留改动和私有数据，人工解决；不用 reset --hard 或 clean -fdx |
+| 本地改动阻止升级 | 见第 5 节的 `-Overwrite`。未跟踪或忽略文件与新版同名时先将冲突文件备份到私有位置并移开，再重试 |
 | Python/锁或模块缺失 | 核对完整源码、3.12.14、pyproject.toml 与 uv.lock，再 uv sync --locked --no-dev，不删锁/升级依赖 |
 | .env 空、错误或权限不足 | 检查实际项目根 UTF-8 文件；空值、重复和非法值不能回退，运行账号需有读取权限 |
 | 修改后仍旧行为 | 重启实际 MCP 并重新发现工具，list_models 应有 async_tasks、sync_generation=true和capabilities；仅改开发目录不会更新 D:/MCP 副本 |

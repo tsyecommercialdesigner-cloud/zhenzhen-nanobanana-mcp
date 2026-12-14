@@ -146,9 +146,10 @@ if ($LASTEXITCODE -ne 0) { throw 'MCP 服务退出失败，请检查 stderr。' 
 
 ### 升级与回滚
 
-先停止 Host 管理的实际 MCP 子进程，核对仓库 origin 与目标发布记录，记录当前完整 SHA。保留成员 `.env`、其访问权限和私有数据；需要备份时放在私有位置，不进入 Git。工作区有本地源码改动或未跟踪冲突时停止，让成员先处理，不能强行覆盖。
+先停止 Host 管理的实际 MCP 子进程，核对仓库 origin 与目标发布记录，记录当前完整 SHA。保留成员 `.env`、其访问权限和私有数据；需要备份时放在私有位置，不进入 Git。常规升级遇到本地源码改动时停止。可另提供显式 `-Overwrite` 覆盖升级，先验证目标版本、保存并核对已跟踪改动、输出可恢复的备份标识。两种方式都须保护未跟踪和忽略文件，遇到覆盖冲突时停止。升级命令使用单个脚本或整体执行的脚本块，确保失败后不会继续用旧版本验收。以下为常规升级的版本切换示例。
 
 ```powershell
+& {
 $ErrorActionPreference = 'Stop'
 $ProjectDir = 'D:\MCP\<project_name>'
 $TargetTag = '<release_tag>'
@@ -164,6 +165,7 @@ git -C $ProjectDir switch --detach --no-overwrite-ignore "refs/tags/$TargetTag"
 if ($LASTEXITCODE -ne 0) { throw '版本切换失败，保留现有配置并停止。' }
 git -C $ProjectDir rev-parse HEAD
 if ($LASTEXITCODE -ne 0) { throw '无法确认更新提交。' }
+}
 ```
 
 核对目标 SHA 后，按新版本重新执行对应锁定依赖安装及必要构建，合并新增配置字段并验证协议，再重启服务；任一步失败都不得启动残留旧构建。`--no-overwrite-ignore` 用于拒绝覆盖包括私有文件在内的已忽略文件；此流程不使用 `pull` 自动跟随默认分支，也不执行 `reset --hard`、`clean -fdx` 或清空目录。

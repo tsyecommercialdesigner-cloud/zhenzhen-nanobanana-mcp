@@ -16,7 +16,7 @@ v0.4.0 面向家居日用电商，保留 **21 Tools、9 Resources、6 Prompts** 
 
 ## 快速安装与配置
 
-在 **PowerShell 7** 执行以下首次安装步骤。只创建父目录，clone 自动创建项目目录；已有安装请按[升级与迁移](MANUAL.md#5-启动排障)处理。
+在 **PowerShell 7** 执行以下首次安装步骤。只创建父目录，clone 自动创建项目目录；已有 Git 安装见[升级与回滚](MANUAL.md#已有git安装的升级与回滚)。使用维护源码中的 `upgrade-from-github.ps1 -Overwrite` 可在本地备份已跟踪改动后覆盖升级，保留 `.env` 与任务数据。旧标签未内置此脚本。
 
 ```powershell
 $ErrorActionPreference = 'Stop'
