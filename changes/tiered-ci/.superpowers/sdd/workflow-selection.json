@@ -1,0 +1,13 @@
+{
+  "schema_version": 3,
+  "status": "ready",
+  "selection": {
+    "authorization_id": "65b09ba3-7ecd-4e37-b7e3-45e8d7597b32",
+    "mode": "quick",
+    "source": "direct-request",
+    "scope_confirmation": "按分支和发布阶段拆分 Windows CI。普通分支推送不跑，dev 单元及组件，main 保留 quality 门禁并验证契约与集成，完整回归仅限发布前。缩短纯手册回填路径，保留发布资格验证与失败证据，不重复发布。",
+    "verification_strategy": "bounded",
+    "confirmed_at": "2026-12-14T09:16:34.787Z"
+  },
+  "hash": "sha256:6d52b95d9bea993b76ab1f3f308cd4ea0dd97d94642c5c2dc444ca7e3af78a36"
+}

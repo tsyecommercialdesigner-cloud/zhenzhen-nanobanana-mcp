@@ -5,8 +5,17 @@
 ## dev、PR与Windows CI
 
 1. 先从实际main基线在GitHub创建dev，然后把本地审查通过的项目文件提交并快进推送到dev。本次已获创建dev及提交推送授权；不强推main，不把私有.env、图片、数据库、依赖环境或日志提交。
-2. 锁定初始化 `uv sync --locked`，统一检查 `uv run --no-sync python scripts/check.py`。固定uv0.12.9、Python3.12.14、Windows x64；不宣称支持Linux验收，也不为满足旧计划删除Windows Junction测试。
-3. CI在dev push、所有PR及默认分支push运行Windows的quality作业。包含格式、lint、类型、测试/覆盖率、文档、契约、秘密/依赖风险、构建、无收费stdio与独立安装。日志及coverage.xml保存在test-reports并上传14天；无路径过滤或允许失败继续。
+2. 锁定初始化 `uv sync --locked`。Windows x64、Python 3.12.14、uv 0.12.9。使用 `uv run --no-sync python scripts/check.py --profile dev` 复现开发分支检查，换成 `--profile main` 复现主分支检查。
+3. Windows 检查按以下范围执行。`quality` 名称、PR 必需状态、合入提交的发布资格验证和受保护发布环境保持不变。
+
+   | 事件 | 实际检查 |
+   |---|---|
+   | 功能分支推送、目标为 dev 的 PR | 不触发。合入 dev 后检查 |
+   | dev 推送（含合并） | 单元和组件测试 |
+   | 目标为 main 的 PR、main 推送 | MCP 契约比对、集成测试及双协议 stdio |
+   | Release 工作流的 verify | 仅发布前用 `--profile release` 运行全部 11 阶段，含全套测试、覆盖率、文档、依赖审计、凭据扫描、构建和空缓存安装 |
+
+   `--base <完整提交>` 对比基线和 HEAD。仅 README、MANUAL、docs/specs 下 Markdown 和随附的流程状态文件可走文档检查。dev 验证路径选择与手册模板，main 验证文档契约与安装器集成。混合修改、无差异、基线缺失或不可读时执行对应分支常规检查。`test-reports/profile.json` 和 `checks.json` 记录分组与实际结果，CI 保留 14 天。发布阶段不按路径裁剪。
 4. 当前 [dev→main PR #1](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/pull/1) 使用 [main-pr-windows-quality规则集25471021](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/rules/25471021)。规则仅匹配refs/heads/main、active、bypass_actors为空，要求PR、全部评审讨论解决、严格跟随最新main基线，并绑定GitHub Actions（integration_id=15368）的必需quality；禁止强推和删除。
 
    用户于2026-10-20明确说明只有本人维护，并授权本Agent审查通过后合并。因此采用单人维护流程：GitHub required_approving_review_count=0、require_last_push_approval=false；审查结论与受审SHA写入PR review/comment，由维护者的直接授权允许合入。此AI审查不冒充第二个GitHub账号的APPROVED，也不是GitHub可自动强制验证的人工审批。保持PR、Windows CI和其他规则，不用--admin或添加绕过身份。多人维护时可经授权恢复独立账号审批；Windows CI及代码审查仍不代替真实Host/收费验收。
