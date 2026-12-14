@@ -446,10 +446,19 @@ class TaskQueue:
         cursor: int = 0,
         limit: int = 100,
     ) -> TaskPage:
+        rows = self._read_rows(checkpointer, thread_id, task_ids, cursor, limit)
+        return TaskPage(
+            checkpointer=checkpointer,
+            thread_id=thread_id,
+            tasks=[self.result(row) for row in rows[:limit]],
+            next_cursor=rows[limit - 1]["seq"] if len(rows) > limit else None,
+        )
+
+    def _read_rows(self, checkpointer, thread_id, task_ids, cursor, limit):
         if not self.db_path.exists():
             if task_ids:
                 raise BusinessError("未找到指定任务。")
-            return TaskPage(checkpointer=checkpointer, thread_id=thread_id, tasks=[])
+            return []
         with self.connect(readonly=True) as db:
             params = [checkpointer, thread_id, cursor]
             sql = "SELECT * FROM image_tasks WHERE checkpointer=? AND thread_id=? AND seq>?"
@@ -464,12 +473,7 @@ class TaskQueue:
                 and len(rows) != len(set(task_ids))
             ):
                 raise BusinessError("部分指定任务不存在于该checkpointer/thread_id；请核对标识。")
-        return TaskPage(
-            checkpointer=checkpointer,
-            thread_id=thread_id,
-            tasks=[self.result(row) for row in rows[:limit]],
-            next_cursor=rows[limit - 1]["seq"] if len(rows) > limit else None,
-        )
+        return rows
 
     async def wait(
         self,
@@ -486,12 +490,18 @@ class TaskQueue:
         loop = asyncio.get_running_loop()
         deadline = loop.time() + wait_timeout_seconds
         while True:
-            page = self.get(checkpointer, thread_id, task_ids, limit=100)
-            if all(task.status not in ACTIVE for task in page.tasks):
-                return TaskWaitResult(**page.model_dump())
+            # Poll the ledger, not every completed file on every tick. Verify the
+            # same snapshot once on return, including partial results at timeout.
+            rows = self._read_rows(checkpointer, thread_id, task_ids, 0, 100)
+            active = any(row["state"] in ACTIVE for row in rows)
             remaining = deadline - loop.time()
-            if remaining <= 0:
-                return TaskWaitResult(**page.model_dump(), wait_timed_out=True)
+            if not active or remaining <= 0:
+                return TaskWaitResult(
+                    checkpointer=checkpointer,
+                    thread_id=thread_id,
+                    tasks=[self.result(row) for row in rows],
+                    wait_timed_out=active,
+                )
             # Workers belong to the server lifespan, not this tool call. Cancellation
             # propagates only through this sleep and cannot cancel provider requests.
             await asyncio.sleep(min(0.2, remaining))
@@ -550,9 +560,10 @@ class TaskQueue:
 
     def finish(self, seq, state, images=None, error=None, safe_retry=False):
         with self.connect() as db:
-            db.execute(
-                "UPDATE image_tasks SET state=?,images=?,error=?,safe_retry=?,updated=? WHERE seq=? AND owner=? AND state IN ('preparing','running','recovering')",
+            changed = db.execute(
+                "UPDATE image_tasks SET state=?,owner=CASE WHEN ?='succeeded' THEN NULL ELSE owner END,images=?,error=?,safe_retry=?,updated=? WHERE seq=? AND owner=? AND state IN ('preparing','running','recovering')",
                 (
+                    state,
                     state,
                     json.dumps(images or [], ensure_ascii=False),
                     error,
@@ -561,7 +572,8 @@ class TaskQueue:
                     seq,
                     self.owner,
                 ),
-            )
+            ).rowcount
+        return bool(changed)
 
     @staticmethod
     def key_for(checkpointer, thread_id, task_id, fingerprint):
@@ -603,6 +615,8 @@ class TaskQueue:
         expected = json.loads(row["reference_hashes"]) if frozen else task.reference_sha256
         if expected is not None and hashes != expected:
             raise BusinessError("参考图SHA256不匹配；未发起绘图请求。")
+        if not references:
+            return references
         if sum(len(ref.data) for ref in references) > 40 * MIB:
             raise BusinessError("单项参考图总字节数超过40 MiB；未发起绘图请求。")
         paths = []
@@ -643,6 +657,7 @@ class TaskQueue:
 
     async def execute(self, row):
         seq, dispatched = row["seq"], False
+        released = False
         checkpointed = bool(row["response_path"])
         images = json.loads(row["images"])
         try:
@@ -736,7 +751,7 @@ class TaskQueue:
                         images[index] = saved
                     else:
                         images.append(saved)
-                self.finish(seq, "succeeded", images)
+                released = self.finish(seq, "succeeded", images)
         except asyncio.CancelledError:
             self.finish(
                 seq,
@@ -770,11 +785,13 @@ class TaskQueue:
                 safe_retry=checkpointed or not dispatched,
             )
         finally:
-            with self.connect() as db:
-                db.execute(
-                    "UPDATE image_tasks SET owner=NULL WHERE seq=? AND owner=? AND state NOT IN ('preparing','running','recovering')",
-                    (seq, self.owner),
-                )
+            # A concurrent cancellation may have changed state before finish.
+            if not released:
+                with self.connect() as db:
+                    db.execute(
+                        "UPDATE image_tasks SET owner=NULL WHERE seq=? AND owner=? AND state NOT IN ('preparing','running','recovering')",
+                        (seq, self.owner),
+                    )
 
     async def retry(self, checkpointer, thread_id, task_ids, repair_files=False):
         if not task_ids or len(task_ids) > MAX_BATCH_ITEMS or len(set(task_ids)) != len(task_ids):

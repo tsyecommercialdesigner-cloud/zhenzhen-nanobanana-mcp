@@ -1,0 +1,13 @@
+{
+  "schema_version": 3,
+  "status": "ready",
+  "selection": {
+    "authorization_id": "f8834684-4c89-44cc-8f16-9ea1979f883d",
+    "mode": "quick",
+    "source": "direct-request",
+    "scope_confirmation": "针对 dev CI 49236503519 的双协议 stdio 批量等待超时减少重复文件检查与空写事务，保持时限、完整性与防重，验证后更新 PR #30。",
+    "verification_strategy": "bounded",
+    "confirmed_at": "2026-12-14T07:39:34.863Z"
+  },
+  "hash": "sha256:f3fd50892c3a92637c1cb3aa3477ed8854f4db5ae1eca801301761fb0b5cab03"
+}
