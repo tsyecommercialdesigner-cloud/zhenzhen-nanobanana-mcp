@@ -68,9 +68,15 @@ for required in (
     "release-eligibility.json",
     "ExpectedCommit",
     "--no-overwrite-ignore",
+    "upgrade-from-github.ps1' -Overwrite",
+    "-RollbackCommit",
+    "UPGRADE_OK",
     "## 5. 启动排障",
 ):
     assert required in text, required
+upgrade = (root / "scripts/upgrade-from-github.ps1").read_text(encoding="utf-8")
+defaults = dict(re.findall(r"\$(Tag|ExpectedCommit) = '([^']+)'", upgrade))
+assert f"UPGRADE_OK {defaults['Tag']} {defaults['ExpectedCommit']}" in text
 # README was rewritten by explicit user request; its quickstart must agree with the manual.
 readme = (root / "README.md").read_text(encoding="utf-8")
 for required in (

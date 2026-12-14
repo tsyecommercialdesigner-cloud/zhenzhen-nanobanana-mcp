@@ -1,5 +1,7 @@
 # 方案
 
+GH07 使用独立的 `scripts/upgrade-from-github.ps1`，从维护源码运行以兼容尚无此入口的旧标签。复用同目录安装器的发布核验，普通升级拒绝已跟踪改动。覆盖模式先检查私有路径，再用本地 stash 保存暂存区和工作区，按完整 ID 配对原提交。两种方式都使用受保护的分离 HEAD 切换，未跟踪文件不参加备份。覆盖冲突且未切换时，在干净的原提交上还原本次改动。切换后安装或协议失败由成员用输出参数显式回滚，复核原提交和运行环境，保留 stash。
+
 保留Python3.12.14、FastMCP及stdio，不自动迁移SDK。关联既有origin/main，本地migration/github-distribution分支以远端初始提交为父，保留工作树。CI主要平台Windows；其他平台尚未声明支持，现有Windows目录联接测试不冒充跨平台验收。
 
 新增统一scripts/check.py：本地和CI相同命令，结果写入test-reports/；ruff、mypy、coverage/unittest、文档/模板及契约一致性、构建、stdio、源码运行安装。依赖检查用pip-audit扫描锁定导出的运行依赖，非零阻断，不忽略已知漏洞。源码秘密检查只扫描Git候选文件，禁止真实.env/私有配置及常见密钥形态，控制台只打印文件/原因；不把本地数据或缓存当代码扫描。工具仅加入dev组，运行依赖不无故升级。

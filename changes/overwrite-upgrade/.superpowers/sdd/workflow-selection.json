@@ -1,0 +1,13 @@
+{
+  "schema_version": 3,
+  "status": "ready",
+  "selection": {
+    "authorization_id": "142c0904-675d-44e7-ab0b-4783fa9641d9",
+    "mode": "quick",
+    "source": "direct-request",
+    "scope_confirmation": "为 Git 安装提供可复制的显式覆盖升级入口，先校验发布并备份本地源码改动，保留 .env、任务数据和无关文件，失败停止，支持回滚。仅仓库内验证，不变更现用安装。",
+    "verification_strategy": "new-test",
+    "confirmed_at": "2026-12-14T08:20:17.802Z"
+  },
+  "hash": "sha256:1b3dda28112155115f7028dd0fc1805758b03414b157102d52aecb185ecc838d"
+}
