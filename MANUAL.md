@@ -437,9 +437,9 @@ pwsh -NoProfile -File '.\upgrade-from-github.ps1' -RollbackCommit '<原提交的
 |---|---|
 | [GitHub仓库](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp) | 默认成员来源；`src/`、元数据/锁/运行时、LICENSE、安全模板、scripts、测试、规范及手册随clone取得 |
 | [v0.4.1 正式版](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.1) | 4 个发布附件，包括资格记录、校验清单、wheel 和源码包。升级脚本在标签源码的 `scripts` 目录 |
-| `.github/workflows/ci.yml` | dev push、PR及默认分支push的Windows quality检查，Python3.12.14、uv0.12.9 |
+| `.github/workflows/ci.yml` | 功能分支推送不触发。dev 运行单元及组件测试，main PR 与合入提交运行契约及集成检查，文档回填仅验证相关内容 |
 | `.github/workflows/release.yml` | 默认分支手动发起，要求同SHA CI成功并重新验收，通过release环境批准后发tag及草稿Release，核对并另获授权后人工公开；不部署远程服务 |
-| `scripts/check.py` | 本地与CI统一格式、lint、类型、测试/覆盖率、文档、契约、秘密/依赖、构建、协议及独立运行安装检查 |
+| `scripts/check.py` | 默认 `--profile dev`，主分支使用 `--profile main`，仅发布前运行 `--profile release` 全量回归。见[分层检查](docs/RELEASE.md) |
 | `scripts/install-from-github.ps1` | 核对真实Release/CI并clone安装；`-VerifyOnly`供升级核对 |
 | `specs/002-github-distribution/` | 本次迁移的需求、方案、任务及验证边界；门禁设置说明见`docs/RELEASE.md` |
 | 本机生成内容 | `.venv`、缓存、dist、test-reports、私有.env和UUID批次图片/账本不进入Git；outputs正式模板仍可跟踪 |

@@ -59,11 +59,11 @@ jobs:
           fetch-depth: 0
           clean: false
           persist-credentials: false
-      - name: Install and repeat required checks
+      - name: Install and run full release regression
         run: |
           uv sync --locked
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          uv run --no-sync python scripts/check.py
+          uv run --no-sync python scripts/check.py --profile release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Release checksums and record
         run: |

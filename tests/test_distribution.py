@@ -124,7 +124,21 @@ class DistributionTests(unittest.TestCase):
         self.assertTrue(all("gh release edit" not in command for command in publish_commands))
         ci = yaml.load((ROOT / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader)
         self.assertEqual(ci["jobs"]["quality"]["runs-on"], "windows-latest")
-        self.assertIn("refs/heads/dev", ci["jobs"]["quality"]["if"])
+        self.assertEqual(
+            ci["on"],
+            {"push": {"branches": ["dev", "main"]}, "pull_request": {"branches": ["main"]}},
+        )
+        self.assertEqual(ci["jobs"]["quality"]["name"], "quality")
+        commands = [s.get("run", "") for s in ci["jobs"]["quality"]["steps"]]
+        self.assertEqual(sum("scripts/check.py --profile" in c for c in commands), 1)
+        self.assertNotIn("--profile release", str(ci))
+        branch = next(s for s in ci["jobs"]["quality"]["steps"] if "CI_PROFILE" in s.get("env", {}))
+        self.assertEqual(branch["env"]["CI_PROFILE"], "${{ github.base_ref || github.ref_name }}")
+        self.assertIn(
+            "github.event.pull_request.base.sha || github.event.before", branch["env"]["CI_BASE"]
+        )
+        self.assertIn("--profile $env:CI_PROFILE --base $env:CI_BASE", branch["run"])
+        self.assertIn("scripts/check.py --profile release", str(release["jobs"]["verify"]))
         steps = release["jobs"]["verify"]["steps"]
         first_checkout = next(s for s in steps if s.get("uses", "").startswith("actions/checkout@"))
         self.assertEqual(first_checkout["with"]["ref"], "${{ github.sha }}")
@@ -136,6 +150,80 @@ class DistributionTests(unittest.TestCase):
                 if s.get("with", {}).get("ref") == "${{ inputs.commit_sha }}"
             ),
         )
+
+    def test_ci_profiles_and_document_scope(self):
+        check = script("check")
+        self.assertTrue(
+            check.docs_only(
+                [
+                    "README.md",
+                    "MANUAL.md",
+                    "docs/notes.md",
+                    "specs/002-github-distribution/tasks.md",
+                    "changes/v041-manual/.spec-superflow.yaml",
+                    "changes/v041-manual/.superpowers/sdd/workflow-selection.json",
+                ]
+            )
+        )
+        for other in (
+            "src/api.py",
+            ".github/workflows/ci.yml",
+            "scripts/check.py",
+            "uv.lock",
+            "specs/example/contracts/mcp.json",
+            "tests/test_upgrade.py",
+        ):
+            self.assertFalse(check.docs_only(["MANUAL.md", other]))
+        self.assertFalse(check.docs_only([]))
+        with patch.object(check.subprocess, "run") as diff:
+            self.assertFalse(check.documentation_change("0" * 40))
+            diff.assert_not_called()
+            diff.return_value = subprocess.CompletedProcess([], 1, b"README.md\0")
+            self.assertFalse(check.documentation_change("a" * 40))
+            diff.return_value = subprocess.CompletedProcess([], 0, b"README.md\0src/api.py\0")
+            self.assertFalse(check.documentation_change("a" * 40))
+            diff.return_value = subprocess.CompletedProcess([], 0, b"README.md\0MANUAL.md\0")
+            self.assertTrue(check.documentation_change("a" * 40))
+            self.assertIn("--no-renames", diff.call_args.args[0])
+        self.assertEqual(list(check.steps_for("dev")), ["unit", "component"])
+        self.assertEqual(list(check.steps_for("main")), ["contracts", "integration", "protocol"])
+        self.assertEqual(list(check.steps_for("dev", True)), ["unit", "component"])
+        self.assertEqual(list(check.steps_for("main", True)), ["contracts", "integration"])
+        self.assertEqual(
+            list(check.steps_for("release")),
+            [
+                "format",
+                "lint",
+                "types",
+                "unit",
+                "coverage",
+                "docs",
+                "contracts",
+                "security",
+                "build",
+                "protocol",
+                "member-install",
+            ],
+        )
+        with self.assertRaises(ValueError):
+            check.steps_for("feature")
+
+    def test_branch_groups_keep_load_for_release(self):
+        from run_group import group_for
+
+        for name, group in (
+            ("test_config.CredentialTests.test_invalid", "unit"),
+            ("test_service.AdapterTests.test_new", "component"),
+            ("test_tasks.TaskTests.test_two_stdio_protocols", "integration"),
+            ("test_upgrade.UpgradeTests.test_overwrite", "integration"),
+            ("test_reliability.ReliabilityTests.test_three_processes_load", "release"),
+            ("test_reliability.ReliabilityTests.test_twenty_item_stdio", "release"),
+        ):
+            self.assertEqual(group_for(name), group)
+        check = script("check")
+        self.assertIn("discover", check.steps_for("release", True)["unit"])
+        self.assertNotIn("coverage", check.steps_for("dev"))
+        self.assertNotIn("build", check.steps_for("main"))
 
     def test_release_ci_requires_exact_default_branch_commit(self):
         module = script("release")

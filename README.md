@@ -114,6 +114,6 @@ v0.4.1 默认使用 `gemini-nano-banana-3`，自动走 DALL·E Generations。`na
 
 历史[16图业务验收](specs/010-live-ecommerce-validation/verification.md)只证明相应模型/接口的流程和文件校验，7图Agent通过、9图需修订，不等于全部可上架。新版本发布说明及当前边界见[v0.4.1](docs/RELEASE-0.4.1.md)；旧[v0.2.2安装验收](docs/RELEASE-0.2.2-ACCEPTANCE.md)与[D盘记录](docs/LOCAL-V0.2.2-UPGRADE-ACCEPTANCE.md)保留原范围。全部模型/变体、真实故障恢复及Desktop GUI不因发布而视为通过。
 
-维护者遵循分支 → PR → Windows CI → 评审 → 合并；发布单独授权，先创建草稿，核对后才公开。开发安装使用 `uv sync --locked`、检查使用 `uv run --no-sync python scripts/check.py`；成员只需锁定运行依赖。任务状态见[交付任务](specs/002-github-distribution/tasks.md)。
+维护者遵循分支 → PR → Windows CI → 评审 → 合并；发布单独授权，先创建草稿，核对后才公开。开发安装使用 `uv sync --locked`、开发分支检查使用 `uv run --no-sync python scripts/check.py --profile dev`，主分支使用 `--profile main`。仅发布前执行[全量回归](docs/RELEASE.md)；成员只需锁定运行依赖。任务状态见[交付任务](specs/002-github-distribution/tasks.md)。
 
 [完整手册](MANUAL.md) · [交付计划](docs/DELIVERY-PLAN.md) · [MIT 许可证](LICENSE)

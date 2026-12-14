@@ -4,7 +4,7 @@ GH07 使用独立的 `scripts/upgrade-from-github.ps1`，从维护源码运行�
 
 保留Python3.12.14、FastMCP及stdio，不自动迁移SDK。关联既有origin/main，本地migration/github-distribution分支以远端初始提交为父，保留工作树。CI主要平台Windows；其他平台尚未声明支持，现有Windows目录联接测试不冒充跨平台验收。
 
-新增统一scripts/check.py：本地和CI相同命令，结果写入test-reports/；ruff、mypy、coverage/unittest、文档/模板及契约一致性、构建、stdio、源码运行安装。依赖检查用pip-audit扫描锁定导出的运行依赖，非零阻断，不忽略已知漏洞。源码秘密检查只扫描Git候选文件，禁止真实.env/私有配置及常见密钥形态，控制台只打印文件/原因；不把本地数据或缓存当代码扫描。工具仅加入dev组，运行依赖不无故升级。
+GH02 分层运行 `scripts/check.py`，详见[发布规范](../../docs/RELEASE.md)。`tests/run_group.py` 按 unittest 发现结果分组，配置、路由及工作流规则归单元，真实进程及安装器归集成，队列压力和大图恢复留给发布前，其余默认归组件。Release 直接全量发现，不依赖分组。测试命令失败返回非零。
 
 锁定安装验收以构建sdist在临时父目录解包，空专用cache执行uv sync --locked --no-dev、smoke，验证运行依赖未借用开发环境及测试.env/ACL保留。CI的源码来自clean checkout；未上传前本地构建验收不能称为GitHub目标发布clone验收。
 
