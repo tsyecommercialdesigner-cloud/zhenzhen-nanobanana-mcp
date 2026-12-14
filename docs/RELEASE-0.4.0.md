@@ -6,6 +6,10 @@
 
 不指定尺寸时保留所选型号。指定宽高后，3 系列按长边 ≤1024、1025–2048、2049–4096、>4096 px 依次选基础版、2k、4k、8k。选档不保证输出尺寸。仅 8k 档输出及其检查点恢复允许最多 8192 × 8192 像素，单图仍限 32 MiB。
 
+## 队列与诊断
+
+减少 Windows 混合并发任务反复打开 SQLite 连接的开销，保留事务隔离、完整落盘和并发上限。修复 Windows 控制台输出中文测试日志时遮蔽原始错误的问题。见[失败记录与定向验证](../specs/007-queue-reliability/verification.md)。
+
 ## 锁定依赖
 
 FastMCP 与 fastmcp-slim 升级到 4.1.2。按发布前的依赖审计结果更新 authlib、dnspython、filelock、joserfc 和 opentelemetry-api。Python 仍为 3.12.14，升级后请重新执行 `uv sync --locked --no-dev`。

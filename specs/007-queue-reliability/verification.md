@@ -36,3 +36,17 @@ SQLite本次负载报告test-reports/sqlite-load.json：jobs=200、processes=3�
 保留 main CI39726182926 与 dev CI39724803722 attempt 1 的失败日志；修复重复结构事务及 WAL 连接生命周期，Windows 测试等待实际子进程释放数据库。新增 4 项回归后本地 169 测试/11 阶段通过，审查补充后 20 项定向测试和类型检查通过；原截止时间、防重、全局并发及 FULL 不变。详见[修复证据与边界](../../docs/QUEUE-CI-REPAIR.md)。无真实收费、Host/安装变更或发布；远端结果以对应 PR 及精确合入 SHA 的 CI 为准。
 
 补充修复后的最终本地检查：170 项测试和 11 阶段全部通过，3 进程/200 项并发峰值 5、重复派发 0、200 输出验证、SQLite integrity_check=ok；隔离成员安装通过、无开发依赖且业务调用 0。先前所有失败记录保留。远端流程由 PR #26 记录，不预写未来结果。
+
+## v0.4.0 发布准备 · 混合队列回归
+
+[main CI 49235068210](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49235068210) 在 `f1abc9bc8de4afc9cf8a4b35ce0a2aa0c6dab515` 上运行 174 项测试，`test_five_simultaneous_sync_calls_and_twenty_async_items` 第 120 行的完成状态断言失败。控制台打印失败日志时又出现 UnicodeEncodeError。保留原始 unit.log（SHA256 `46b174a7d0f8332cde17fb983a0f0df648cb8ee6fe1b646ea00c1eb88cfe1a99`）和 checks.json，不重跑该提交。
+
+本地对同一测试的 SQLite 建连注入 40 ms 延迟，观察到 255 次打开，5 秒返回时 15 项成功、4 项恢复中、1 项运行中。原始远端日志没有逐项状态或 I/O 计时，无法确定远端唯一诱因。修改后同一注入下仅打开 4 次，20 项均在原截止前成功。仅队列所属线程复用独立的只读与写入连接，事务不跨 await，嵌套访问另开连接。保留 FULL、路径和物理文件检查、关闭释放、租约、并发与幂等规则。失败时打印逐项状态，控制台无法编码时输出 UTF-8 字节并保留原始错误退出码。
+
+本地 38 项定向测试通过，覆盖队列、stdio、多进程负载、事务隔离、关闭释放及 Windows 控制台。具体远端结果见后续 PR 和对应合入提交。
+
+## v0.4.0 发布准备 · stdio 等待
+
+[dev CI 49236503519](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49236503519) 在 `48cd93b` 的 20 项 stdio 测试中返回 `wait_timed_out=true`，14 项成功、2 项运行中、4 项排队。原始 unit.log 的 SHA256 为 `b561801df1656bc20f4da04516eafa084b0b22fa011adac8c8fe8a86be1885ae`。同提交 PR 检查通过，未用其替代失败记录。
+
+两项任务的受控等待原先反复构造 6 次结果，现在只在返回时构造 2 次。等待期间按同一查询读取任务状态，完成或超时后仍校验成功图片。无参考图时跳过空列表更新，成功时在同一事务释放 owner，取消与异常仍执行清理。没有远端 I/O 细分数据，无法断定唯一耗时来源。保留 10 秒 stdio 等待、5 秒恢复及原派发断言。本地队列、同步工具、可靠性及编码 49 项定向检查通过，契约快照不变。

@@ -1,0 +1,13 @@
+{
+  "schema_version": 3,
+  "status": "ready",
+  "selection": {
+    "authorization_id": "af5cd995-9d20-4f68-a246-03217cbf0bed",
+    "mode": "quick",
+    "source": "direct-request",
+    "scope_confirmation": "修复 main CI 49235068210 暴露的队列同步开销与 Windows 日志编码，复验同一并发与超时限制，保留证据，不重跑失败提交。",
+    "verification_strategy": "bounded",
+    "confirmed_at": "2026-12-14T07:31:50.538Z"
+  },
+  "hash": "sha256:71e691534769c9ad20fe416595514015c8a338e869e0165dd101f1f04e7256a5"
+}

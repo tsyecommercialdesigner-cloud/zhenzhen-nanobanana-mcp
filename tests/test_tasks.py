@@ -403,6 +403,77 @@ class TaskTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.queue.wal_keeper)
         self.queue.db_path.unlink()  # Windows must release all database handles.
 
+    async def test_wait_only_verifies_images_on_return_and_skips_empty_input_writes(self):
+        gate = asyncio.Event()
+        self.addCleanup(gate.set)
+
+        async def render(task, *args):
+            if task.task_id == "pending":
+                await gate.wait()
+            return [self.media]
+
+        self.queue.storage.provider.render.side_effect = render
+        with self.queue.connect():
+            pass
+        await self.queue.start()
+        statements = []
+        with self.queue.connect() as db:
+            db.set_trace_callback(statements.append)
+        ids = ["ok", "pending"]
+        await self.queue.submit("cp", "thread", [self.task(i) for i in ids])
+        await self.queue.wait("cp", "thread", ["ok"], 5)
+        with patch.object(self.queue, "result", wraps=self.queue.result) as result:
+            timed = await self.queue.wait("cp", "thread", ids, 0.25)
+            self.assertTrue(timed.wait_timed_out)
+            self.assertEqual(timed.tasks[0].file_integrity, "verified")
+            self.assertEqual(result.call_count, 2)
+        gate.set()
+        done = await self.queue.wait("cp", "thread", ids, 5)
+        self.assertTrue(all(t.file_integrity == "verified" for t in done.tasks))
+        self.assertFalse(any("SET reference_hashes=" in sql for sql in statements))
+        with self.queue.connect() as db:
+            self.assertEqual(
+                db.execute("SELECT count(*) FROM image_tasks WHERE owner IS NOT NULL").fetchone()[
+                    0
+                ],
+                0,
+            )
+
+    async def test_worker_connections_are_reused_without_sharing_transactions(self):
+        await self.queue.submit("cp", "thread", [self.task(str(i)) for i in range(20)])
+        with patch("zhenzhen_nanobanana_mcp.tasks.sqlite3.connect", wraps=sqlite3.connect) as opens:
+            done = await self.wait_done(count=20)
+            self.assertTrue(all(t.status == "succeeded" for t in done.tasks))
+            self.assertLessEqual(opens.call_count, 2)
+        with self.queue.connect() as writer:
+            self.assertEqual(writer.execute("PRAGMA synchronous").fetchone()[0], 2)
+            writer.execute("BEGIN IMMEDIATE")
+            writer.execute("UPDATE image_tasks SET state='queued'")
+            with self.queue.connect(readonly=True) as reader:
+                self.assertIsNot(reader, writer)
+                self.assertEqual(
+                    reader.execute(
+                        "SELECT count(*) FROM image_tasks WHERE state='succeeded'"
+                    ).fetchone()[0],
+                    20,
+                )
+            writer.rollback()
+        self.assertTrue(all(t.status == "succeeded" for t in self.queue.get("cp", "thread").tasks))
+        with (
+            self.queue.connect(readonly=True) as first,
+            self.queue.connect(readonly=True) as nested,
+        ):
+            self.assertIsNot(first, nested)
+        original = self.queue.schema_identity
+        with patch.object(self.queue, "schema_identity", (-1, -1)):
+            with self.assertRaises(BusinessError):
+                self.queue.get("cp", "thread")
+        self.assertEqual(self.queue.schema_identity, original)
+        await self.queue.close()
+        for connection in (reader, writer):
+            with self.assertRaises(sqlite3.ProgrammingError):
+                connection.execute("SELECT 1")
+
     async def test_schema_cache_invalidates_when_database_is_replaced(self):
         with self.queue.connect():
             pass
