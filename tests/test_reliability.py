@@ -117,7 +117,9 @@ class ReliabilityTests(unittest.IsolatedAsyncioTestCase):
             release.set()
             self.assertTrue(all(not r.is_error for r in await asyncio.gather(*calls)))
             done = await self.queue.wait("cp", "async", [str(i) for i in range(20)], 5)
-            self.assertTrue(all(t.status == "succeeded" for t in done.tasks))
+            states = {t.task_id: t.status for t in done.tasks}
+            self.assertFalse(done.wait_timed_out, states)
+            self.assertEqual(states, {str(i): "succeeded" for i in range(20)})
             self.assertEqual(self.queue.storage.provider.render.await_count, 25)
             self.assertEqual(maximum, 5)
             invalid = await client.call_tool(

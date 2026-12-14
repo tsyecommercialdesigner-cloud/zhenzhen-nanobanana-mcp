@@ -23,6 +23,20 @@ def script(name):
 
 
 class DistributionTests(unittest.TestCase):
+    def test_failure_log_survives_windows_console_encoding(self):
+        module = script("check")
+        output = io.BytesIO()
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            io.TextIOWrapper(output, encoding="cp1252") as console,
+        ):
+            path = Path(folder) / "failed.log"
+            path.write_text("队列检查失败", encoding="utf-8")
+            with contextlib.redirect_stdout(console):
+                module.print_failure(path)
+            console.flush()
+            self.assertIn("队列检查失败", output.getvalue().decode("utf-8"))
+
     def test_release_checksums_match_only_attached_versioned_packages(self):
         workflow = yaml.load(
             (ROOT / ".github/workflows/release.yml").read_text(), Loader=yaml.BaseLoader

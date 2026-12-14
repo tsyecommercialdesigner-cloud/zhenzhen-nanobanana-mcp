@@ -10,6 +10,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def print_failure(path: Path):
+    tail = path.read_text(encoding="utf-8")[-12000:]
+    # Windows runners may default to a code page that cannot print Chinese logs.
+    try:
+        print(tail)
+    except UnicodeEncodeError:
+        sys.stdout.buffer.write((tail + "\n").encode("utf-8"))
+        sys.stdout.buffer.flush()
+
+
 def main():
     os.chdir(ROOT)
     os.environ.setdefault(
@@ -59,7 +69,7 @@ def main():
         results.append({"check": name, "exit_code": completed.returncode})
         (reports / "checks.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
         if completed.returncode:
-            print((reports / f"{name}.log").read_text(encoding="utf-8")[-12000:])
+            print_failure(reports / f"{name}.log")
             raise SystemExit(completed.returncode)
     print("All required local checks passed. This is not evidence of a GitHub run or release.")
 

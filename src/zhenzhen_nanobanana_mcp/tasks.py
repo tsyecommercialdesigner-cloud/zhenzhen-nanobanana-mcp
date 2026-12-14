@@ -5,6 +5,7 @@ import hashlib
 import json
 import logging
 import sqlite3
+import threading
 import time
 import uuid
 from contextlib import contextmanager
@@ -75,6 +76,9 @@ class TaskQueue:
         self.verified_files: dict[str, tuple] = {}
         self.schema_identity: tuple[int, int] | None = None
         self.wal_keeper: sqlite3.Connection | None = None
+        self._writer: sqlite3.Connection | None = None
+        self._worker_thread: int | None = None
+        self._borrowed: set[bool] = set()
 
     @contextmanager
     def connect(self, readonly=False):
@@ -83,7 +87,24 @@ class TaskQueue:
         # Re-check links on every access, including after the first queue was created.
         path = self.storage.safe_output(self.db_path)
         db = None
+        # Only borrow on the owner thread. A nested operation must never commit
+        # its caller's transaction. No queue transaction spans an await.
+        reuse = self._worker_thread == threading.get_ident() and readonly not in self._borrowed
+        if self._worker_thread is not None:
+            try:
+                info = path.stat()
+            except OSError:
+                raise BusinessError("运行中的任务账本不可读，请停止服务并核对原账本。") from None
+            if (info.st_dev, info.st_ino) != self.schema_identity:
+                raise BusinessError("运行中的任务账本已替换，请停止服务并核对原账本。")
         try:
+            if reuse:
+                db = self.wal_keeper if readonly else self._writer
+                self._borrowed.add(readonly)
+            if db is not None:
+                with db:
+                    yield db
+                return
             db = (
                 sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=3)
                 if readonly
@@ -92,7 +113,8 @@ class TaskQueue:
             db.row_factory = sqlite3.Row
             if not readonly:
                 db.execute("PRAGMA synchronous=FULL")
-                identity = (path.stat().st_dev, path.stat().st_ino)
+                info = path.stat()
+                identity = (info.st_dev, info.st_ino)
                 if self.schema_identity != identity:
                     # Concurrent first connections can race while switching an empty DB to WAL.
                     # Only retry this local setup, never a task body or a provider POST.
@@ -144,6 +166,8 @@ class TaskQueue:
                     )
                     db.commit()
                     self.schema_identity = identity
+            if reuse and not readonly:
+                self._writer = db
             with db:
                 yield db
         except sqlite3.Error:
@@ -151,7 +175,9 @@ class TaskQueue:
                 "任务账本不可用或正在被占用；请查询原标识，不要盲目更换任务编号。"
             ) from None
         finally:
-            if db is not None:
+            if reuse:
+                self._borrowed.remove(readonly)
+            if db is not None and db is not self._writer and db is not self.wal_keeper:
                 db.close()
 
     def reap(self, db):
@@ -186,6 +212,7 @@ class TaskQueue:
             keeper = None
             try:
                 keeper = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=3)
+                keeper.row_factory = sqlite3.Row
                 keeper.execute("SELECT seq FROM image_tasks LIMIT 1").fetchall()
             except sqlite3.Error:
                 if keeper is not None:
@@ -194,6 +221,7 @@ class TaskQueue:
                     "任务账本连接初始化失败；请查询原标识，不要重新提交。"
                 ) from None
             self.wal_keeper = keeper
+            self._worker_thread = threading.get_ident()
         self.heartbeat = asyncio.create_task(self.keep_alive())
         self.workers = [
             asyncio.create_task(self.worker()) for _ in range(self.settings.concurrency)
@@ -246,6 +274,10 @@ class TaskQueue:
                     db.execute("UPDATE task_owners SET heartbeat=0 WHERE owner=?", (self.owner,))
                     self.reap(db)
         finally:
+            self._worker_thread = None
+            if self._writer is not None:
+                self._writer.close()
+                self._writer = None
             if self.wal_keeper is not None:
                 self.wal_keeper.close()
                 self.wal_keeper = None
