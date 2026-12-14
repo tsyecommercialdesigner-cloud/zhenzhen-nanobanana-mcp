@@ -102,7 +102,7 @@ frames决定实际图片数量，支持单张详情图，不强制生成普通�
 
 **实际请求固定按角色附图：图1 style_only，仅提供风格/构图/表达逻辑；图2及以后 product_identity，定义用户商品。** 每项一张风格图加1–3张本商品实图，合计不超过4张；同一内容不能同时作为风格和产品。所有图安全读取、冻结并参与版本摘要，确认后原图变动不改变副本，副本变化阻止提交。按input_images.image_number附图；只复制Markdown而不附图无法表达该复刻任务。
 
-导出和实际执行共用同一编译器，不会让用户审阅一份文本、实际发送另一份。execution_model与prompt_target统一为本服务实际分档模型，api_format/endpoint展示真实接口。全线采用gemini-3.1-flash-lite-image、nano-banana-pro、gemini-nano-banana-2.1三个家族及已有2k/4k变体；具体矩阵见[模型与可靠性](QUEUE-RELIABILITY.md)。提示供用户研讨后仍由本服务执行，不再导向旧模型。
+导出和实际执行共用同一编译器，不会让用户审阅一份文本、实际发送另一份。execution_model与prompt_target统一为本服务实际分档模型，api_format/endpoint展示真实接口。全线采用gemini-3.1-flash-lite-image、nano-banana-pro、gemini-nano-banana-2.1、gemini-nano-banana-3 四个家族及其分辨率变体；具体矩阵见[模型与可靠性](QUEUE-RELIABILITY.md)。提示供用户研讨后仍由本服务执行，不再导向旧模型。
 
 ### review_reference_replica
 

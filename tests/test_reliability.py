@@ -252,6 +252,35 @@ class ReliabilityTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([p.read_bytes() for p in backups], [broken])
         self.queue.storage.provider.render.assert_awaited_once()
 
+    async def test_8k_square_output_and_checkpoint_repair(self):
+        buffer = io.BytesIO()
+        with Image.new("1", (8192, 8192)) as image:
+            image.save(buffer, format="PNG")
+        data = buffer.getvalue()
+        with self.assertRaises(BusinessError):
+            decode_image(data)
+        requests = []
+
+        def handler(request):
+            requests.append(request)
+            return httpx.Response(
+                200, json={"data": [{"b64_json": base64.b64encode(data).decode()}]}
+            )
+
+        self.provider(handler)
+        await self.queue.start()
+        await self.queue.submit("cp", "thread", [self.task(model="gemini-nano-banana-3-8k")])
+        done = await self.done()
+        self.assertEqual(done.status, "succeeded")
+        image = done.images[0]
+        self.assertEqual((image.width, image.height), (8192, 8192))
+        Path(image.path).unlink()
+        await self.queue.retry("cp", "thread", ["one"], repair_files=True)
+        repaired = await self.done()
+        self.assertEqual(repaired.status, "succeeded")
+        self.assertEqual(Path(repaired.images[0].path).read_bytes(), data)
+        self.assertEqual(len(requests), 1)
+
     async def test_input_hash_preflight_and_pinned_retry(self):
         source = self.root / "source.png"
         source.write_bytes(png("red"))
@@ -527,7 +556,7 @@ class ReliabilityTests(unittest.IsolatedAsyncioTestCase):
             async with Client(transport, mode=mode, timeout=20, init_timeout=15) as client:
                 catalog = await client.call_tool("list_models", {})
                 self.assertEqual(catalog.structured_content["max_batch_items"], 20)
-                self.assertEqual(len(catalog.structured_content["base_models"]), 3)
+                self.assertEqual(len(catalog.structured_content["base_models"]), 4)
                 result = await client.call_tool(
                     "generate_images",
                     {

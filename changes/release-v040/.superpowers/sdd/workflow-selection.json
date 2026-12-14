@@ -1,0 +1,13 @@
+{
+  "schema_version": 3,
+  "status": "ready",
+  "selection": {
+    "authorization_id": "86973872-05e9-45b9-a88b-af8ed7087d39",
+    "mode": "quick",
+    "source": "direct-request",
+    "scope_confirmation": "准备 v0.4.0 版本和 Nano-Banana-3 发布说明，审查并验证本地改动。按授权经 dev、PR、Windows CI 和合并后 CI 进入受控发布，核对草稿后公开。发布后另行记录真实手册回填。",
+    "verification_strategy": "bounded",
+    "confirmed_at": "2026-12-14T07:17:18.583Z"
+  },
+  "hash": "sha256:5871ca54276a828b4f92c861c2238cf84940c5084254c82249330c53f26e0920"
+}

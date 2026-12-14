@@ -1,6 +1,6 @@
 """Versioned layout recipes and shared style presets, available without paid calls."""
 
-from .models import Contract
+from .models import FORMAT_SUPPORT, Contract
 from .suite_models import Kind, ProductSuiteSpec, SuiteStyle, TemplateId
 
 
@@ -163,11 +163,7 @@ def suite_resource() -> dict:
         ],
         "builder": "build_product_suite_prompts",
         "schema": ProductSuiteSpec.model_json_schema(),
-        "model_families": [
-            "gemini-3.1-flash-lite-image",
-            "nano-banana-pro",
-            "gemini-nano-banana-2.1",
-        ],
+        "model_families": list(FORMAT_SUPPORT),
         "canvas": "默认主图/SKU为1:1、详情为3:4，可按平台修改suite.canvases；resolution未设时继承brief.resolution。字号比例统一按画布宽计算，属于绘图指导，非像素保证。",
         "limits": "Pydantic验证结构和确定性约束，Agent负责图像理解、自由文字是否符合事实及真实结果审美。整套模板需三类齐全；单类设计继续用原工具。",
     }

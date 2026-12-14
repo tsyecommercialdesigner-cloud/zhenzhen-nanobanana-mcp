@@ -9,6 +9,7 @@ from .suite_models import ProductSuiteSpec
 from .reference_models import ReferenceReplicaSpec
 
 from .models import (
+    DEFAULT_MODEL,
     ApiChoice,
     AspectRatio,
     Contract,
@@ -82,7 +83,7 @@ class DesignBrief(Contract):
     variants: list[SkuVariant] = Field(default_factory=list, max_length=48)
     aspect_ratio: AspectRatio = "1:1"
     resolution: Resolution | None = None
-    model: ModelName = "gemini-nano-banana-2.1"
+    model: ModelName = DEFAULT_MODEL
     api_format: ApiChoice = "auto"
     endpoint: Endpoint = "auto"
     requirements: Annotated[str, Field(max_length=2000)] = ""

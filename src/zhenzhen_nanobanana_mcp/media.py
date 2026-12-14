@@ -56,7 +56,9 @@ class Media:
         return hashlib.sha256(self.data).hexdigest()
 
 
-def decode_image(data: bytes, limit: int = MAX_OUTPUT_BYTES) -> Media:
+def decode_image(
+    data: bytes, limit: int = MAX_OUTPUT_BYTES, *, max_pixels: int = MAX_PIXELS
+) -> Media:
     if not data or len(data) > limit:
         raise BusinessError("图片为空或超过字节限制。")
     try:
@@ -65,8 +67,8 @@ def decode_image(data: bytes, limit: int = MAX_OUTPUT_BYTES) -> Media:
             with Image.open(io.BytesIO(data)) as image:
                 fmt = image.format
                 width, height = image.size
-                if fmt not in IMAGE_TYPES or width * height > MAX_PIXELS:
-                    raise BusinessError("仅支持 PNG/JPEG/WebP，图片不可超过 64M 像素。")
+                if fmt not in IMAGE_TYPES or width * height > max_pixels:
+                    raise BusinessError(f"仅支持 PNG/JPEG/WebP，图片不可超过 {max_pixels:,} 像素。")
                 image.verify()
             # verify() alone does not decode all raster formats.
             with Image.open(io.BytesIO(data)) as image:

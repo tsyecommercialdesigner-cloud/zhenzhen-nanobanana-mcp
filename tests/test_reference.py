@@ -189,9 +189,14 @@ class ReferenceTests(unittest.IsolatedAsyncioTestCase):
         await self.design.submit(record.design_id, 1, record.digest, ["red"], True)
         self.assertEqual(self.queue.storage.provider.render.await_count, 11)
 
-    async def test_all_three_models_and_per_kind_resolution_use_real_routes(self):
+    async def test_all_model_families_and_per_kind_resolution_use_real_routes(self):
         for i, model in enumerate(
-            ("gemini-3.1-flash-lite-image", "nano-banana-pro", "gemini-nano-banana-2.1")
+            (
+                "gemini-3.1-flash-lite-image",
+                "nano-banana-pro",
+                "gemini-nano-banana-2.1",
+                "gemini-nano-banana-3",
+            )
         ):
             data = self.data("product_suite")
             data["model"] = model

@@ -106,9 +106,27 @@ class ResolutionTests(unittest.TestCase):
                     expected = (
                         model
                         if model == "gemini-3.1-flash-lite-image"
-                        else model.removesuffix("-2k").removesuffix("-4k") + suffix
+                        else model.removesuffix("-2k").removesuffix("-4k").removesuffix("-8k")
+                        + suffix
                     )
                     self.assertEqual(actual, expected)
+
+    def test_8k_is_specific_to_banana_3(self):
+        for edge in (4097, 8192, 8193):
+            for model in (
+                "gemini-nano-banana-3",
+                "gemini-nano-banana-3-2k",
+                "gemini-nano-banana-3-4k",
+                "gemini-nano-banana-3-8k",
+            ):
+                for w, h in ((edge, 800), (800, edge)):
+                    self.assertEqual(
+                        route_model(model, Resolution(width=w, height=h)), "gemini-nano-banana-3-8k"
+                    )
+            for base in ("nano-banana-pro", "gemini-nano-banana-2.1"):
+                self.assertEqual(route_model(base, Resolution(width=1, height=edge)), base + "-4k")
+                with self.assertRaises(ValidationError):
+                    ImageTask(task_id="invalid", prompt="test", model=base + "-8k")
 
     def test_invalid_resolution_and_plan_preservation(self):
         for value in [
@@ -135,7 +153,7 @@ class AdapterTests(Base):
                     continue
                 with self.assertRaises(BusinessError):
                     await self.provider().render(ImageSpec(prompt="test"), [], model, fmt)
-            if base_model(model) == "gemini-nano-banana-2.1":
+            if base_model(model) in ("gemini-nano-banana-2.1", "gemini-nano-banana-3"):
                 with self.assertRaises(BusinessError):
                     await self.provider().render(
                         ImageTask(task_id="test", prompt="test", endpoint="edits"),
@@ -253,7 +271,7 @@ class AdapterTests(Base):
                         fmt,
                     )
                     self.assertEqual(result[0].data, png())
-        self.assertEqual(len(self.calls), 28)
+        self.assertEqual(len(self.calls), 52)
 
     async def test_multiple_edit_files(self):
         async def handler(request):
@@ -289,11 +307,45 @@ class AdapterTests(Base):
 
 
 class BatchTests(Base):
+    async def test_banana_3_sync_and_async_share_routing_and_identity(self):
+        queue = TaskQueue(self.settings, self.provider())
+        task = {
+            "task_id": "8k",
+            "prompt": "detail",
+            "resolution": {"width": 4096, "height": 8192},
+            "reference_images": [str(self.ref)],
+        }
+        args = {"checkpointer": "cp", "thread_id": "thread", "tasks": [task]}
+        async with Client(create_server(self.settings, queue=queue)) as client:
+            rejected = await client.call_tool(
+                "submit_image_tasks",
+                {**args, "tasks": [task, dict(task, task_id="bad", endpoint="edits")]},
+                raise_on_error=False,
+            )
+            self.assertTrue(rejected.is_error)
+            self.assertEqual(queue.get("cp", "thread").tasks, [])
+            done = await client.call_tool("generate_images", args)
+            result = done.structured_content["tasks"][0]
+            self.assertEqual(result["status"], "succeeded")
+            self.assertEqual(result["actual_model"], "gemini-nano-banana-3-8k")
+            self.assertEqual(result["endpoint"], "generations")
+            self.assertEqual(Path(result["images"][0]["path"]).read_bytes(), png())
+            replay = await client.call_tool(
+                "submit_image_tasks",
+                {**args, "tasks": [dict(task, model="gemini-nano-banana-3")]},
+            )
+            self.assertTrue(replay.structured_content["tasks"][0]["reused"])
+            self.assertEqual(len(self.calls), 1)
+            body = json.loads(self.calls[0].content)
+            self.assertEqual(body["model"], "gemini-nano-banana-3-8k")
+            self.assertEqual(body["image"], [base64.b64encode(png()).decode()])
+            self.assertFalse({"size", "resolution", "width", "height"} & body.keys())
+
     async def test_default_model_and_resolution_through_mcp(self):
         queue = TaskQueue(self.settings, self.provider())
         async with Client(create_server(self.settings, queue=queue)) as client:
             catalog = await client.call_tool("list_models", {})
-            self.assertEqual(catalog.structured_content["default_model"], "gemini-nano-banana-2.1")
+            self.assertEqual(catalog.structured_content["default_model"], "gemini-nano-banana-3")
             result = await client.call_tool(
                 "submit_image_tasks",
                 {
@@ -311,26 +363,59 @@ class BatchTests(Base):
                             "prompt": "4k",
                             "resolution": {"width": 2049, "height": 1024},
                         },
+                        {
+                            "task_id": "legacy",
+                            "prompt": "legacy",
+                            "model": "gemini-nano-banana-2.1",
+                        },
                     ],
                 },
             )
             self.assertFalse(result.is_error)
-            done = await self.wait_page(queue, 3)
+            done = await self.wait_page(queue, 4)
             self.assertTrue(all(task.status == "succeeded" for task in done.tasks))
             self.assertEqual(
-                [json.loads(call.content)["model"] for call in self.calls],
-                [
-                    "gemini-nano-banana-2.1",
-                    "gemini-nano-banana-2.1-2k",
-                    "gemini-nano-banana-2.1-4k",
-                ],
+                {task.task_id: task.actual_model for task in done.tasks},
+                {
+                    "base": "gemini-nano-banana-3",
+                    "2k": "gemini-nano-banana-3-2k",
+                    "4k": "gemini-nano-banana-3-4k",
+                    "legacy": "gemini-nano-banana-2.1",
+                },
             )
+            self.assertCountEqual(
+                [json.loads(call.content)["model"] for call in self.calls],
+                [task.actual_model for task in done.tasks],
+            )
+
+    async def test_legacy_model_replay_after_default_change(self):
+        queue = TaskQueue(self.settings, self.provider())
+        task = {"task_id": "old", "prompt": "mug", "resolution": {"width": 1536, "height": 2048}}
+        args = {
+            "checkpointer": "cp",
+            "thread_id": "thread",
+            "tasks": [dict(task, model="gemini-nano-banana-2.1")],
+        }
+        async with Client(create_server(self.settings, queue=queue)) as client:
+            done = await client.call_tool("generate_images", args)
+            self.assertEqual(
+                done.structured_content["tasks"][0]["actual_model"], "gemini-nano-banana-2.1-2k"
+            )
+            conflict = await client.call_tool(
+                "submit_image_tasks", {**args, "tasks": [task]}, raise_on_error=False
+            )
+            self.assertTrue(conflict.is_error)
+            self.assertIn("已绑定其他内容", conflict.content[0].text)
+            replay = await client.call_tool("submit_image_tasks", args)
+            self.assertTrue(replay.structured_content["tasks"][0]["reused"])
+            self.assertEqual(len(self.calls), 1)
 
     async def test_routed_models_reach_all_formats_and_flash_stays_original(self):
         for fmt in ("dalle", "chat", "gemini"):
             for base in (
                 "nano-banana-pro",
                 "gemini-nano-banana-2.1",
+                "gemini-nano-banana-3",
                 "gemini-3.1-flash-lite-image",
             ):
                 if fmt not in FORMAT_SUPPORT[base_model(base)]:

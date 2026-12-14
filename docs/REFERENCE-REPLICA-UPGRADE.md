@@ -47,7 +47,7 @@ template_id复用[套图的12个模板](PRODUCT-SUITE.md)，用于信息目的�
 
    沿用原素材限制：静态PNG/JPEG/WebP、单个输入最多20 MiB，整组参考和产品素材合计最多40 MiB；路径指服务所在机器，URL需为公开图片直链。
 5. 向用户展示整组规范、逐图提示、文案/构图/尺寸和输入角色，研讨后`confirm_ecommerce_design`锁定当前revision/digest；取得本次收费授权才`submit_ecommerce_design`。提交只接收身份和panel_ids，不能回填替换提示词；每批最多20张，较大组图按同一版本分批，默认共享并发5。
-6. 导出与提交共用ReplicaDrawingPrompt→ImageTask校验及确定性编译器。执行前重新校验持久方案、内容摘要、展示面板与图像SHA绑定，使用同一三模型矩阵和分类型canvas解析真实执行配置。旧确认、字段/摘要不符、未知SKU或角色冲突均不会进入收费队列。
+6. 导出与提交共用ReplicaDrawingPrompt→ImageTask校验及确定性编译器。执行前重新校验持久方案、内容摘要、展示面板与图像SHA绑定，使用同一模型能力矩阵和分类型canvas解析真实执行配置。旧确认、字段/摘要不符、未知SKU或角色冲突均不会进入收费队列。
 7. 用wait_image_tasks/get_ecommerce_design获取落盘结果，再inspect_design_images看实际图。按reference_replica_review比较产品身份、源参考表达、共享风格、跨图字体/文案/层级和SKU属性，逐图用原`review_reference_replica`保存六维assessment，绑定task_id和实际图片SHA。Agent通过仍需用户验收。
 
 同一版本同图保持`checkpointer=ecommerce-design`、`thread_id=design_id`、`task_id=r{revision}-{panel_id}`，重复提交复用原任务。共享风格、构图、文案或冻结参考改变后需用当前expected_revision构建新版本，旧确认失效。只读导出历史版本可以，但不能按旧版提交。缺素材、费用状态不明、无继续授权或用户停止时停止，不自动换ID/重画；文件恢复仍按[可靠性机制](QUEUE-RELIABILITY.md)。

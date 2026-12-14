@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 
 from .config import BusinessError, Settings
-from .media import MIB, Media, MediaLoader, bounded_read, decode_b64, decode_image
+from .media import MAX_PIXELS, MIB, Media, MediaLoader, bounded_read, decode_b64, decode_image
 from .models import ApiFormat, ImageSpec, ModelName, resolve_api
 
 
@@ -162,10 +162,11 @@ class Provider:
             saved = checkpoint(sources)
             if inspect.isawaitable(saved):
                 await saved
-        return await self.collect(sources)
+        return await self.collect(sources, model)
 
-    async def collect(self, sources: list[str]) -> list[Media]:
+    async def collect(self, sources: list[str], model: ModelName) -> list[Media]:
         """Replay an existing response using GET/decoding only, without a billable POST."""
+        max_pixels = 8192**2 if model == "gemini-nano-banana-3-8k" else MAX_PIXELS
         images = []
         for source in sources:
             raw = (
@@ -173,5 +174,5 @@ class Provider:
                 if source.lower().startswith(("https://", "http://"))
                 else decode_b64(source)
             )
-            images.append(decode_image(raw))
+            images.append(decode_image(raw, max_pixels=max_pixels))
         return images

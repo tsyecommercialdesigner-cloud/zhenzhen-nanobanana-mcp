@@ -1,0 +1,13 @@
+{
+  "schema_version": 3,
+  "status": "ready",
+  "selection": {
+    "authorization_id": "ac970932-d691-49e7-8f0f-3007db315603",
+    "mode": "quick",
+    "source": "direct-request",
+    "scope_confirmation": "本项目采用 spec-superflow 管理 SDD 变更。以已有 Nano-Banana-3 四档接入和默认型号切换为首项，统一仓库工作流约定，核对实现、契约与离线测试，保留 specs 历史和原始验收证据。仅本地，不提交、不部署、不发布、不调用收费接口。",
+    "verification_strategy": "bounded",
+    "confirmed_at": "2026-12-14T07:10:47.762Z"
+  },
+  "hash": "sha256:0c82216b34dc496f52776a72a2b685b21f147d09ec41e167c3ce8ff7bc881b3a"
+}

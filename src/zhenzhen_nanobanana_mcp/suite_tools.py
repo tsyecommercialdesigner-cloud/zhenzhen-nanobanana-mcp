@@ -56,7 +56,7 @@ def register_suite_tools(mcp: FastMCP, queue: TaskQueue):
         颜色角色、画面/光线、文案语气/术语、字体家族/字重、排版层级比例；brief.style不参与整套编译。
         frames选择模板并填写本图内容，不接受逐图style覆盖。1–8张主图、8–15屏详情、每个SKU一图。
         主图一图一信息；详情opening→solution→产品/证据→closing；SKU需真实独立实图/相同属性字段。
-        画幅按suite.canvases分类型设置；未设分辨率继承brief.resolution；仅使用list_models中三类模型。
+        画幅按suite.canvases分类型设置；未设分辨率继承brief.resolution；仅使用list_models列出的模型。
         返回design/统一style_digest/逐图task.prompt及执行参数，缺需求返回needs_input和questions，无提示词。
         修改传当前expected_revision和完整brief，旧确认失效；不要用普通edits修改整套。
         展示并研讨→confirm_ecommerce_design锁定版本→明确收费授权后submit_ecommerce_design。
@@ -75,7 +75,7 @@ def register_suite_tools(mcp: FastMCP, queue: TaskQueue):
         """只读重新导出整套的已校验提示词、统一风格摘要和实际执行配置；不改版本、不确认、不出图。
 
         默认当前版，可查看历史版；历史版不能用于当前提交。与实际执行共用DrawingPrompt/ImageTask校验和编译器。
-        prompts.task给出商品冻结图及SHA256、三模型实际选档、接口与分类型画幅；不得绕过确认/收费流程直接回填通用出图入口。
+        prompts.task给出商品冻结图及SHA256、模型实际选档、接口与分类型画幅；不得绕过确认/收费流程直接回填通用出图入口。
         """
         try:
             return export_suite(design.get(design_id, revision))

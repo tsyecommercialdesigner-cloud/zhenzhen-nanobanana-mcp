@@ -1,6 +1,6 @@
 """Public contracts shared by the planning and paid tools."""
 
-from typing import Annotated, Awaitable, Callable, Literal, cast
+from typing import Annotated, Awaitable, Callable, Literal, cast, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, StringConstraints, model_validator
 
@@ -14,7 +14,12 @@ ModelName = Literal[
     "gemini-nano-banana-2.1-4k",
     "nano-banana-pro-2k",
     "nano-banana-pro-4k",
+    "gemini-nano-banana-3",
+    "gemini-nano-banana-3-2k",
+    "gemini-nano-banana-3-4k",
+    "gemini-nano-banana-3-8k",
 ]
+DEFAULT_MODEL: ModelName = "gemini-nano-banana-3"
 ApiFormat = Literal["dalle", "chat", "gemini"]
 ApiChoice = Literal["auto", "dalle", "chat", "gemini"]
 Endpoint = Literal["auto", "generations", "edits"]
@@ -22,24 +27,17 @@ AspectRatio = Literal["4:3", "3:4", "16:9", "9:16", "2:3", "3:2", "1:1", "4:5", 
 Scene = Literal["main", "detail", "scene", "poster"]
 RequestId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,64}$")]
 NonEmpty = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8000)]
-MODELS = (
-    "gemini-3.1-flash-lite-image",
-    "nano-banana-pro",
-    "gemini-nano-banana-2.1",
-    "gemini-nano-banana-2.1-2k",
-    "gemini-nano-banana-2.1-4k",
-    "nano-banana-pro-2k",
-    "nano-banana-pro-4k",
-)
+MODELS: tuple[ModelName, ...] = get_args(ModelName)
 FORMAT_SUPPORT = {
     "gemini-3.1-flash-lite-image": ["gemini", "chat"],
     "nano-banana-pro": ["dalle"],
     "gemini-nano-banana-2.1": ["gemini", "chat", "dalle"],
+    "gemini-nano-banana-3": ["gemini", "chat", "dalle"],
 }
 
 
 def base_model(model: str) -> str:
-    return model.removesuffix("-2k").removesuffix("-4k")
+    return model.removesuffix("-2k").removesuffix("-4k").removesuffix("-8k")
 
 
 def resolve_api(
@@ -81,8 +79,10 @@ class Resolution(Contract):
 def route_model(model: ModelName, resolution: Resolution | None) -> ModelName:
     if resolution is None or model == "gemini-3.1-flash-lite-image":
         return model
-    base = model.removesuffix("-2k").removesuffix("-4k")
+    base = base_model(model)
     edge = max(resolution.width, resolution.height)
+    if base == "gemini-nano-banana-3" and edge > 4096:
+        return "gemini-nano-banana-3-8k"
     suffix = "-4k" if edge > 2048 else "-2k" if edge > 1024 else ""
     return cast(ModelName, base + suffix)
 
@@ -92,7 +92,7 @@ class ImageSpec(Contract):
     aspect_ratio: AspectRatio = "1:1"
     resolution: Resolution | None = Field(
         default=None,
-        description="显式像素尺寸，仅按长边选择模型：≤1024 原版，≤2048 2k，否则 4k；不改变比例或保证输出尺寸。",
+        description="按长边选档，≤1024 用基础版，≤2048 用 2k，其余用 4k。仅 gemini-nano-banana-3 在长边超过 4096 时用 8k。Flash-lite 不分档。省略时保留指定型号，不保证精确像素。",
     )
     reference_images: list[Annotated[str, StringConstraints(min_length=1, max_length=4096)]] = (
         Field(
@@ -191,7 +191,7 @@ class ImageTask(ImageSpec):
     _on_post_attempt: Callable[[], None] | None = PrivateAttr(default=None)
     _on_response: Callable[[list[str]], Awaitable[None] | None] | None = PrivateAttr(default=None)
     task_id: ScopeId
-    model: ModelName = "gemini-nano-banana-2.1"
+    model: ModelName = DEFAULT_MODEL
     api_format: ApiChoice = "auto"
     endpoint: Endpoint = "auto"
 
