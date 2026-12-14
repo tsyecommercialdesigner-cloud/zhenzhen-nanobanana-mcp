@@ -2,7 +2,7 @@
 
 v0.4.0 面向家居日用电商，保留 **21 Tools、9 Resources、6 Prompts** 及同步/异步出图。新增 Nano-Banana-3 四个型号。省略 `model` 时默认使用 `gemini-nano-banana-3`，按显式分辨率选择基础版、2k、4k 或 8k。功能见[设计工作流](docs/ECOMMERCE-DESIGN.md)、[竞品复刻](docs/REFERENCE-REPLICA-UPGRADE.md)、[同款整套模板](docs/PRODUCT-SUITE.md)和[队列可靠性](docs/QUEUE-RELIABILITY.md)。
 
-发布状态以[正式 Release](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.0)及其资格记录为准；草稿或记录缺失时安装器停止。已安装的服务需按手册升级并重启 Host。原始验收证据、历史版本和图片保持不变。
+[v0.4.0](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.0) 已于 2026-12-14 正式发布。已安装的服务需按[手册](MANUAL.md)升级并重启 Host。
 
 用于家居日用百货电商绘图的本地 MCP Server：商品主图、详情页、场景图、营销海报和参考图编辑。Agent 一次可提交 1–20 项任务，选择异步立即返回，或同步等待完成并落盘后返回；默认并发 5，图片自动保存到本机。生成和编辑会产生供应商费用。
 
@@ -10,7 +10,7 @@ v0.4.0 面向家居日用电商，保留 **21 Tools、9 Resources、6 Prompts** 
 
 ## 安装版本与环境
 
-成员安装目标为 v0.4.0，默认目录 `D:\MCP\zhenzhen-nanobanana-mcp`。正式发布后，使用附件 `release-eligibility.json` 核对标签提交与成功的 main CI。升级前的 v0.3.1 标签提交为 `4ebc4872d164173246f008c2d0e912589c2a8ca8`，可用于核对旧安装。
+安装版本为 v0.4.0，默认目录 `D:\MCP\zhenzhen-nanobanana-mcp`。标签提交为 `275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693`，已通过 [Windows CI](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49238132790)。可通过 [release-eligibility.json](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/download/v0.4.0/release-eligibility.json) 核验。
 
 需要 Windows x64、Git、PowerShell 7、uv（已验证 `0.12.9`）。项目精确使用 Python `3.12.14`，由 uv 按锁定声明准备；FastMCP `4.1.2`、MCP SDK `2.3.0`。首次安装需访问 GitHub、Python 下载源和 PyPI；绘图及图片下载另需业务网络。Linux/macOS/WSL 尚未完成安装验收。
 
@@ -26,7 +26,8 @@ New-Item -ItemType Directory -Path (Split-Path -Parent $ProjectDir) -Force | Out
 git clone --branch v0.4.0 --single-branch 'https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp.git' $ProjectDir
 if ($LASTEXITCODE -ne 0) { throw '仓库获取失败。' }
 $Evidence = & (Join-Path $ProjectDir 'scripts\install-from-github.ps1') -Tag v0.4.0 -VerifyOnly
-$ExpectedCommit = $Evidence.Commit
+$ExpectedCommit = '275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693'
+if ($Evidence.Commit -cne $ExpectedCommit) { throw '发布资格记录与 v0.4.0 提交不一致。' }
 $ActualCommit = git -C $ProjectDir rev-parse HEAD
 if ($LASTEXITCODE -ne 0 -or $ActualCommit -cne $ExpectedCommit -or $Evidence.Tag -cne 'v0.4.0') { throw '正式发布记录不匹配。' }
 uv --directory $ProjectDir sync --locked --no-dev

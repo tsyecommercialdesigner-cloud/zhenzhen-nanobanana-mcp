@@ -1,6 +1,6 @@
 # zhenzhen-nanobanana-mcp 交付与使用手册
 
-本手册面向 v0.4.0：21 Tools、9 Resources、6 Prompts，包含同步/异步出图、[设计研讨与确认](docs/ECOMMERCE-DESIGN.md)、[共享规范竞品复刻](docs/REFERENCE-REPLICA-UPGRADE.md)、[同款整套提示词](docs/PRODUCT-SUITE.md)及[20项/5并发可靠队列](docs/QUEUE-RELIABILITY.md)。版本须以正式Release和release-eligibility.json核验；草稿阶段停止安装。
+本手册面向 v0.4.0：21 Tools、9 Resources、6 Prompts，包含同步/异步出图、[设计研讨与确认](docs/ECOMMERCE-DESIGN.md)、[共享规范竞品复刻](docs/REFERENCE-REPLICA-UPGRADE.md)、[同款整套提示词](docs/PRODUCT-SUITE.md)及[20项/5并发可靠队列](docs/QUEUE-RELIABILITY.md)。安装前核对正式 Release 和 `release-eligibility.json`。
 
 本次发布不会自动更新已安装的服务或修改 Host 配置。原最小DSH profile看图未通过的历史说明保留；独立CLI补齐附件与视觉模型路由后已通过[Agent实际看图](docs/DSH-VISION-HOST-VALIDATION.md)，Desktop GUI与现用完整profile仍未验收。历史[16图验收](specs/010-live-ecommerce-validation/verification.md)为7图Agent通过、9图需修订，不自动重画或等同全部可上架。安装概览见[README](README.md)，发布边界见[v0.4.0说明](docs/RELEASE-0.4.0.md)。
 
@@ -14,14 +14,16 @@
 |---|---|
 | 项目目录、发行包、服务标识 | `zhenzhen-nanobanana-mcp`（23 字符） |
 | Python 模块 | `zhenzhen_nanobanana_mcp` |
-| 安装目标版本 | [v0.4.0](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.0)，精确SHA与main CI以正式release-eligibility.json为准；草稿不可安装 |
+| 安装目标版本 | [v0.4.0 正式版](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.0)，2026-12-14 15:57:22（北京时间）公开，Release ID `481273384` |
+| 标签提交 | [`275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693`](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/commit/275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693) |
+| 构建与发布 | [main Windows CI #49238132790](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49238132790) 的 11 个阶段、177 项测试通过。[Release #49238779150](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/49238779150) 已复验并生成草稿，附件核对后正式公开 |
 | 运行环境 | Windows x64，PowerShell 7，Git；Python 精确 `3.12.14`，已验证 uv `0.12.9` |
 | 框架与 SDK | FastMCP `4.1.2`、MCP SDK `2.3.0`，以项目锁文件为准 |
 | 已验收协议 | `2026-07-28` 请求级元数据模式、兼容 `2025-11-25` 初始化握手模式 |
 | Host 配置 | Cherry Studio、Codex、Claude Code；DSH 共用补丁适用于 web、desktop、multica 三种 profile，需逐份合并 |
-| 实测边界 | v0.2.2已通过独立安装、双协议8工具及重启后当前Codex的免费历史查询；更早Codex app-server/DSH CLI隔离profile结果保留历史版本范围，不代表v0.2.2已在DSH复验。DSH三种私人profile完整配置、Multica集成、各GUI和Bash/Zsh执行均未因此视为验证通过 |
+| 实测边界 | Windows 独立目录从 v0.4.0 标签锁定安装，双模式 stdio 各发现 21 个工具、9 个资源、6 个提示模板。共 11 个型号，默认 `gemini-nano-banana-3`。未在现用 Host 上复验，未调用收费绘图接口 |
 
-历史v0.2.2对应 [Windows CI39571818062](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/39571818062) 及[发布安装验收](docs/RELEASE-0.2.2-ACCEPTANCE.md)。当时的 D 盘升级与重启验收见[本机v0.2.2验收](docs/LOCAL-V0.2.2-UPGRADE-ACCEPTANCE.md)，更早迁移见[历史验收](docs/LOCAL-D-DRIVE-MIGRATION-ACCEPTANCE.md)。本手册按v0.4.0目标维护，不重写旧标签或Release附件；正式发布前不把开发分支作为默认成员安装来源。
+历史v0.2.2对应 [Windows CI39571818062](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/actions/runs/39571818062) 及[发布安装验收](docs/RELEASE-0.2.2-ACCEPTANCE.md)。当时的 D 盘升级与重启验收见[本机v0.2.2验收](docs/LOCAL-V0.2.2-UPGRADE-ACCEPTANCE.md)，更早迁移见[历史验收](docs/LOCAL-D-DRIVE-MIGRATION-ACCEPTANCE.md)。成员安装请使用已发布标签。手册回填提交与发布标签的提交不同。
 
 首次安装需访问 GitHub、Python 下载源和 PyPI。公开仓库可 HTTPS clone；私有仓库访问使用成员自己的 Git 凭据管理机制，不在 URL 中写令牌。绘图另需可用的 `https://ai.t8star.org` 账号及模型权限；图片下载访问公开 HTTP/HTTPS 地址。未提供离线依赖包。业务 HTTP 客户端禁用环境代理并校验证书，包管理器的网络设置不能证明业务网络也可用。
 
@@ -49,7 +51,7 @@
 
 ## 2. 项目初始化
 
-以下安装目标为v0.4.0，包含21工具及同步/异步、整套设计与参考复刻能力。仅在正式Release公开后执行。安装器核对正式Release、完整提交和CI，继续拒绝草稿、预发布或资格记录不匹配的版本；仅有标签不等于满足安装资格。
+以下安装示例使用已正式公开的 v0.4.0，包含 21 个工具。安装器核对正式Release、完整提交和CI，继续拒绝草稿、预发布或资格记录不匹配的版本；仅有标签不等于满足安装资格。
 
 ### 首次安装
 
@@ -66,7 +68,8 @@ if ($LASTEXITCODE -ne 0) { throw '仓库获取失败。' }
 $ActualCommit = git -C $ProjectDir rev-parse HEAD
 if ($LASTEXITCODE -ne 0) { throw '无法读取标签提交，停止安装。' }
 $Evidence = & (Join-Path $ProjectDir 'scripts\install-from-github.ps1') -Tag $ReleaseTag -VerifyOnly
-$ExpectedCommit = $Evidence.Commit
+$ExpectedCommit = '275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693'
+if ($Evidence.Commit -cne $ExpectedCommit) { throw '发布资格记录与 v0.4.0 提交不一致。' }
 if ($ActualCommit -cne $ExpectedCommit -or $Evidence.Tag -cne $ReleaseTag) { throw '发布记录不匹配。' }
 uv --directory $ProjectDir sync --locked --no-dev
 if ($LASTEXITCODE -ne 0) { throw '运行依赖安装失败。' }
@@ -391,7 +394,7 @@ uv --directory 'D:\MCP\zhenzhen-nanobanana-mcp' run --no-sync python -m zhenzhen
 
 ### 已有Git安装的升级与回滚
 
-先在 Host 停用该 MCP 并等待当前业务结束，记录当前 SHA；收费任务失败/中断先按原三元组查询，旧批次按 request_id 查询，不因升级重发。停止所有使用同一输出目录的服务后备份，再执行版本切换。下方以正式公开后的标签v0.4.0为目标；脚本检查发布记录/CI，并对本地改动或冲突停止。保留 .env、NTFS ACL、outputs 及 SQLite 账本；备份放私有目录，不进入 Git。锁定安装不会覆盖 .env。
+先在 Host 停用该 MCP 并等待当前业务结束，记录当前 SHA；收费任务失败/中断先按原三元组查询，旧批次按 request_id 查询，不因升级重发。停止所有使用同一输出目录的服务后备份，再执行版本切换。下方以正式标签 v0.4.0 为目标；脚本检查发布记录/CI，并对本地改动或冲突停止。保留 .env、NTFS ACL、outputs 及 SQLite 账本；备份放私有目录，不进入 Git。锁定安装不会覆盖 .env。
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -406,7 +409,8 @@ if ($LASTEXITCODE -ne 0) { throw '无法记录更新前版本。' }
 Write-Host "回滚用提交：$PreviousCommit"
 $TargetTag = 'v0.4.0'
 $Evidence = & (Join-Path $ProjectDir 'scripts\install-from-github.ps1') -Tag $TargetTag -VerifyOnly
-$ExpectedCommit = $Evidence.Commit
+$ExpectedCommit = '275c6a88ffb4f5ce7c254d76d7e5d2b7b373e693'
+if ($Evidence.Commit -cne $ExpectedCommit) { throw '发布资格记录与 v0.4.0 提交不一致。' }
 git -C $ProjectDir fetch origin tag $TargetTag
 if ($LASTEXITCODE -ne 0) { throw '目标标签获取失败。' }
 $FetchedCommit = git -C $ProjectDir rev-parse "refs/tags/$TargetTag^{commit}"
@@ -441,7 +445,7 @@ if ($LASTEXITCODE -ne 0) { throw '回滚协议复验失败。' }
 | 来源/内容 | 用途 |
 |---|---|
 | [GitHub仓库](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp) | 默认成员来源；`src/`、元数据/锁/运行时、LICENSE、安全模板、scripts、测试、规范及手册随clone取得 |
-| [Releases](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases) | v0.4.0正式公开后作为安装目标；包含正式tag、完整SHA、CI链接、安装验收记录、sdist/wheel及SHA256SUMS |
+| [v0.4.0 正式版](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/tag/v0.4.0) | 4 个发布附件，包含资格记录、校验清单、wheel 和源码包。安装命令使用同一标签 |
 | `.github/workflows/ci.yml` | dev push、PR及默认分支push的Windows quality检查，Python3.12.14、uv0.12.9 |
 | `.github/workflows/release.yml` | 默认分支手动发起，要求同SHA CI成功并重新验收，通过release环境批准后发tag及草稿Release，核对并另获授权后人工公开；不部署远程服务 |
 | `scripts/check.py` | 本地与CI统一格式、lint、类型、测试/覆盖率、文档、契约、秘密/依赖、构建、协议及独立运行安装检查 |
@@ -449,7 +453,16 @@ if ($LASTEXITCODE -ne 0) { throw '回滚协议复验失败。' }
 | `specs/002-github-distribution/` | 本次迁移的需求、方案、任务及验证边界；门禁设置说明见`docs/RELEASE.md` |
 | 本机生成内容 | `.venv`、缓存、dist、test-reports、私有.env和UUID批次图片/账本不进入Git；outputs正式模板仍可跟踪 |
 
-源码安装不要求成员下载wheel或ZIP。开发人员在dev分支提交/推送候选代码后，按授权创建dev→main PR；GitHub分支保护要求必需`quality`与评审，release环境要求审批及标签保护。门禁及受控发布流程见[发布说明](docs/RELEASE.md)，v0.2.2的实际发布/安装证据见[验收报告](docs/RELEASE-0.2.2-ACCEPTANCE.md)。发布需独立授权；先按受控流程生成草稿并核对，再正式公开。六步计划见 docs/DELIVERY-PLAN.md。
+### v0.4.0 发布核对结果
+
+从 [PR #29](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/pull/29) 引入 3 系列后，[PR #30](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/pull/30) 修复 Windows 队列和日志问题。正式标签指向第 1 节列出的修复后提交。[资格记录](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/download/v0.4.0/release-eligibility.json) 中的版本、提交与成功的 main CI 一致。草稿和正式版的 4 个附件 ID、大小和摘要一致，两个安装包与 [SHA256SUMS](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-nanobanana-mcp/releases/download/v0.4.0/SHA256SUMS) 一致。
+
+| 发布包 | SHA-256 |
+|---|---|
+| `zhenzhen_nanobanana_mcp-0.4.0-py3-none-any.whl` | `ac7ebad17319e97bd91c9312bb5b9aaa1396342c24b2443fb7e016814bbc012a` |
+| `zhenzhen_nanobanana_mcp-0.4.0.tar.gz` | `af83ed1643369a3e031c5c55d25ba5b6423613ea1186189cbe8ea4a3eb0889cd` |
+
+正式公开后，在 Windows 独立目录从标签克隆，运行 `-VerifyOnly`、`uv sync --locked --no-dev` 和 `scripts/smoke-test.ps1`。两种协议均通过，业务联网调用为 0。成员按第 2 节从源码安装即可，无需额外下载 wheel 或 ZIP。后续版本须经 dev → PR → Windows CI、审查合并、合入提交 CI、受保护环境审批和草稿复核，具体见[发布流程](docs/RELEASE.md)。
 
 ### 可选ZIP（仅按明确需要）
 
